@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MilesToGo Club Tracker</title>
+    <link rel="icon" type="image/png" href="logo.png">
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -82,6 +83,9 @@
             background-clip: text;
             text-transform: uppercase;
         }
+
+        .brand { display: flex; align-items: center; gap: 1rem; }
+        .brand img { height: 84px; width: 84px; object-fit: contain; }
 
         .nav { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
 
@@ -360,6 +364,18 @@
 
         .more-wrap { text-align: center; margin-top: 1.5rem; }
 
+        .initials {
+            width: 46px; height: 46px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.03em;
+        }
+        .initials.idle { background: var(--dark-card); color: var(--text-secondary); border: 1px solid rgba(255, 255, 255, 0.1); }
+
         .month-row {
             display: grid;
             grid-template-columns: 130px 1fr 110px 90px 110px 90px;
@@ -389,6 +405,7 @@
         @media (max-width: 768px) {
             .container { padding: 0 1rem; }
             .logo { font-size: 2rem; }
+            .brand img { height: 56px; width: 56px; }
             .stat-value { font-size: 2rem; }
             .stat-card { padding: 1.25rem; }
             .section { padding: 1.25rem; }
@@ -521,6 +538,8 @@
             const [typeFilter, setTypeFilter] = useState('all');
             const [rankBy, setRankBy] = useState('dist'); // dist | time | count
             const [search, setSearch] = useState('');
+            const [memberQuery, setMemberQuery] = useState('');
+            const [memberSort, setMemberSort] = useState('name'); // name | dist | recent
             const [shown, setShown] = useState(PAGE_SIZE);
 
             // Remember the unit preference
@@ -683,6 +702,33 @@
                 return Array.from(map.values()).sort((a, b) => a.key.localeCompare(b.key));
             }, [data, typeFilter]);
 
+            // ---------- members (whole-year totals, ignores the period filters) ----------
+            const members = useMemo(() => {
+                if (!data) return [];
+                const map = new Map(data.roster.map((n) => [n, {
+                    name: n, dist: 0, swim: 0, mins: 0, count: 0, days: new Set(), last: null, types: {}
+                }]));
+                for (const r of data.rows) {
+                    const m = map.get(r.athlete);
+                    if (!m) continue;
+                    if (r.type === SWIM) m.swim += r.dist; else m.dist += r.dist;
+                    m.mins += r.mins;
+                    m.count += 1;
+                    m.days.add(r.date.getTime());
+                    if (!m.last || r.date > m.last) m.last = r.date;
+                    m.types[r.type] = (m.types[r.type] || 0) + 1;
+                }
+                return Array.from(map.values()).map((m) => {
+                    const top = Object.keys(m.types).sort((a, b) => m.types[b] - m.types[a])[0] || null;
+                    return { ...m, activeDays: m.days.size, topType: top };
+                });
+            }, [data]);
+
+            const initialsOf = (name) => {
+                const p = name.split(/\s+/).filter(Boolean);
+                return ((p[0] || '')[0] + ((p.length > 1 ? p[p.length - 1] : '')[0] || '')).toUpperCase();
+            };
+
             const exportToCSV = () => {
                 const unit = typeFilter === SWIM ? (imperial ? 'yd' : 'm') : (imperial ? 'mi' : 'km');
                 const headers = ['Rank', 'Name', 'Distance (' + unit + ')', 'Active time (hours)', 'Activities', 'Active days'];
@@ -759,10 +805,14 @@
                     <header className="header">
                         <div className="container">
                             <div className="header-content">
-                                <div className="logo">MilesToGo Club</div>
+                                <div className="brand">
+                                    <img src="logo.png" alt="MilesToGo logo" />
+                                    <div className="logo">MilesToGo Club</div>
+                                </div>
                                 <nav className="nav">
                                     <button className={'nav-btn ' + (activeView === 'leaderboard' ? 'active' : '')} onClick={() => setActiveView('leaderboard')}>Leaderboard</button>
                                     <button className={'nav-btn ' + (activeView === 'activities' ? 'active' : '')} onClick={() => setActiveView('activities')}>Activities</button>
+                                    <button className={'nav-btn ' + (activeView === 'members' ? 'active' : '')} onClick={() => setActiveView('members')}>Members</button>
                                     <button className={'nav-btn ' + (activeView === 'monthly' ? 'active' : '')} onClick={() => setActiveView('monthly')}>Monthly</button>
                                     <div className="unit-toggle">
                                         <button className={!imperial ? 'active' : ''} onClick={() => setImperial(false)}>Metric</button>
@@ -775,7 +825,7 @@
 
                     <main className="main">
                         <div className="container">
-                            {activeView !== 'monthly' && (
+                            {(activeView === 'leaderboard' || activeView === 'activities') && (
                                 <div className="stats-grid">
                                     <div className="stat-card">
                                         <div className="stat-label">{swimOnly ? 'Swim Distance' : 'Total Distance'}</div>
@@ -884,941 +934,57 @@
                                 </div>
                             )}
 
-                            {activeView === 'monthly' && (() => {
-                                const val = (m) => swimOnly ? m.swim : m.dist;
-                                const max = Math.max(1, ...monthly.map(val));
+                            {activeView === 'members' && (() => {
+                                const mq = memberQuery.trim().toLowerCase();
+                                const list = members
+                                    .filter((m) => !mq || m.name.toLowerCase().includes(mq))
+                                    .sort((a, b) => {
+                                        if (memberSort === 'dist') return (b.dist - a.dist) || a.name.localeCompare(b.name);
+                                        if (memberSort === 'recent') return ((b.last ? b.last.getTime() : 0) - (a.last ? a.last.getTime() : 0)) || a.name.localeCompare(b.name);
+                                        return a.name.localeCompare(b.name);
+                                    });
+                                const withActivity = members.filter((m) => m.count > 0).length;
                                 return (
                                     <div className="section">
                                         <div className="section-header">
-                                            <h2 className="section-title">Club Totals by Month</h2>
+                                            <h2 className="section-title">Members ({members.length})</h2>
+                                            <span className="activity-details">{withActivity} with logged activity in {data.lastDate.getFullYear()}</span>
                                         </div>
                                         <div className="filter-bar">
-                                            <select className="select" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-                                                <option value="all">All activities</option>
-                                                {typeOptions.map((t) => <option key={t} value={t}>{t}</option>)}
+                                            <input className="search" type="search" placeholder="Search member..." value={memberQuery} onChange={(e) => setMemberQuery(e.target.value)} />
+                                            <select className="select" value={memberSort} onChange={(e) => setMemberSort(e.target.value)}>
+                                                <option value="name">Sort: Name (A-Z)</option>
+                                                <option value="dist">Sort: Distance</option>
+                                                <option value="recent">Sort: Last active</option>
                                             </select>
                                         </div>
-                                        <div className="month-row head">
-                                            <div>Month</div>
-                                            <div className="hide-sm"></div>
-                                            <div className="num">Distance</div>
-                                            <div className="num hide-sm">Hours</div>
-                                            <div className="num hide-sm">Activities</div>
-                                            <div className="num hide-sm">Members</div>
+                                        <div className="leaderboard">
+                                            {list.map((m) => (
+                                                <div key={m.name} className="leaderboard-item">
+                                                    <div><div className={'initials ' + (m.count === 0 ? 'idle' : '')}>{initialsOf(m.name)}</div></div>
+                                                    <div className="athlete-info">
+                                                        <h3>{m.name}</h3>
+                                                        <div className="athlete-stats">
+                                                            {m.count === 0
+                                                                ? 'No activity logged this year'
+                                                                : [
+                                                                    m.count.toLocaleString('en-US') + (m.count === 1 ? ' activity' : ' activities'),
+                                                                    durText(m.mins) + ' active',
+                                                                    m.activeDays + ' active days',
+                                                                    m.swim > 0 ? 'swim ' + distText(m.swim, true) : null,
+                                                                    'mostly ' + m.topType,
+                                                                    'last active ' + dateText(m.last)
+                                                                ].filter(Boolean).join(' • ')}
+                                                        </div>
+                                                    </div>
+                                                    <div className="athlete-value">{m.count === 0 ? '-' : distText(m.dist, false)}</div>
+                                                </div>
+                                            ))}
                                         </div>
-                                        {monthly.map((m) => (
-                                            <div key={m.key} className="month-row">
-                                                <div>{monthLabel(m.key)}</div>
-                                                <div className="bar-track"><div className="bar-fill" style={{ width: (val(m) / max * 100) + '%' }}></div></div>
-                                                <div className="num">{distText(val(m), swimOnly)}</div>
-                                                <div className="num hide-sm">{hoursText(m.mins)}</div>
-                                                <div className="num hide-sm">{m.count.toLocaleString('en-US')}</div>
-                                                <div className="num hide-sm">{m.people.size}</div>
-                                            </div>
-                                        ))}
+                                        {list.length === 0 && <p className="inactive-note">No members match that search.</p>}
                                     </div>
                                 );
                             })()}
-
-                            <div className="footer">
-                                Data through {dateText(data.lastDate)} • {data.rows.length.toLocaleString('en-US')} logged activities
-                                • Distances are miles (swimming in yards)
-                            </div>
-                        </div>
-                    </main>
-                </div>
-            );
-        };
-
-        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
-    </script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MilesToGo Club Tracker</title>
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        :root {
-            --primary: #fc5200;
-            --primary-dark: #d64400;
-            --secondary: #00d4ff;
-            --dark: #0a0e27;
-            --dark-elevated: #1a1f3a;
-            --dark-card: #252a45;
-            --text: #ffffff;
-            --text-secondary: #a0a5c0;
-            --danger: #ff3366;
-        }
-
-        body {
-            font-family: 'Work Sans', sans-serif;
-            background: var(--dark);
-            color: var(--text);
-            overflow-x: hidden;
-        }
-
-        .app {
-            min-height: 100vh;
-            background:
-                radial-gradient(ellipse at top right, rgba(252, 82, 0, 0.15) 0%, transparent 50%),
-                radial-gradient(ellipse at bottom left, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
-                var(--dark);
-        }
-
-        .header {
-            background: linear-gradient(135deg, var(--dark-elevated) 0%, var(--dark-card) 100%);
-            padding: 2rem 0;
-            border-bottom: 2px solid rgba(252, 82, 0, 0.3);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .header::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--primary));
-            background-size: 200% 100%;
-            animation: gradientShift 3s ease infinite;
-        }
-
-        @keyframes gradientShift {
-            0%, 100% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-        }
-
-        .container { max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
-
-        .header-content {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1.5rem;
-        }
-
-        .logo {
-            font-family: 'Bebas Neue', sans-serif;
-            font-size: 3rem;
-            letter-spacing: 0.1em;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            text-transform: uppercase;
-        }
-
-        .nav { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
-
-        .nav-btn {
-            padding: 0.75rem 1.5rem;
-            background: transparent;
-            border: 2px solid var(--text-secondary);
-            color: var(--text);
-            font-family: 'Work Sans', sans-serif;
-            font-weight: 600;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .nav-btn.active {
-            border-color: var(--primary);
-            background: rgba(252, 82, 0, 0.1);
-            color: var(--primary);
-        }
-
-        .nav-btn:hover {
-            border-color: var(--primary);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(252, 82, 0, 0.3);
-        }
-
-        .unit-toggle {
-            display: flex;
-            background: var(--dark-elevated);
-            border-radius: 6px;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .unit-toggle button {
-            padding: 0.5rem 1rem;
-            background: transparent;
-            border: none;
-            color: var(--text-secondary);
-            font-family: 'Work Sans', sans-serif;
-            font-weight: 600;
-            font-size: 0.85rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .unit-toggle button.active { background: var(--primary); color: var(--text); }
-
-        .main { padding: 3rem 0; animation: fadeIn 0.8s ease; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        .loading { text-align: center; padding: 6rem 2rem; }
-
-        .spinner {
-            width: 60px; height: 60px;
-            border: 4px solid rgba(252, 82, 0, 0.1);
-            border-top-color: var(--primary);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 1.5rem;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .error-banner {
-            background: rgba(255, 51, 102, 0.1);
-            border: 2px solid var(--danger);
-            padding: 1.5rem;
-            border-radius: 12px;
-            max-width: 700px;
-            margin: 3rem auto;
-            line-height: 1.6;
-        }
-        .error-banner h3 { color: var(--danger); margin-bottom: 0.75rem; }
-        .error-banner input[type=file] { margin-top: 1rem; color: var(--text); }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2.5rem;
-        }
-
-        .stat-card {
-            background: var(--dark-card);
-            padding: 2rem;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s ease;
-        }
-
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-        }
-
-        .stat-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
-            border-color: rgba(252, 82, 0, 0.3);
-        }
-
-        .stat-label {
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--text-secondary);
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        .stat-value {
-            font-family: 'Bebas Neue', sans-serif;
-            font-size: 3rem;
-            line-height: 1;
-            margin-bottom: 0.5rem;
-        }
-
-        .stat-subtext { font-size: 0.85rem; color: var(--text-secondary); }
-
-        .section {
-            background: var(--dark-card);
-            padding: 2rem;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            margin-bottom: 2rem;
-        }
-
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-
-        .section-title {
-            font-family: 'Bebas Neue', sans-serif;
-            font-size: 2rem;
-            letter-spacing: 0.05em;
-        }
-
-        .btn {
-            padding: 0.75rem 1.5rem;
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            border: none;
-            color: var(--text);
-            font-family: 'Work Sans', sans-serif;
-            font-weight: 600;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            cursor: pointer;
-            border-radius: 6px;
-            transition: all 0.3s ease;
-        }
-
-        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(252, 82, 0, 0.4); }
-
-        .btn.secondary {
-            background: var(--dark-elevated);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-        }
-
-        .filter-bar {
-            display: flex;
-            gap: 0.75rem;
-            margin-bottom: 1.5rem;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .filter-group { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
-        .filter-divider { width: 1px; height: 28px; background: rgba(255, 255, 255, 0.15); margin: 0 0.5rem; }
-
-        .filter-btn {
-            padding: 0.6rem 1.2rem;
-            background: var(--dark-elevated);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text-secondary);
-            font-family: 'Work Sans', sans-serif;
-            font-weight: 500;
-            font-size: 0.85rem;
-            cursor: pointer;
-            border-radius: 6px;
-            transition: all 0.3s ease;
-        }
-
-        .filter-btn.active { background: var(--primary); color: var(--text); border-color: var(--primary); }
-        .filter-btn:hover { border-color: var(--primary); color: var(--text); }
-
-        .select, .search {
-            padding: 0.6rem 0.9rem;
-            background: var(--dark-elevated);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            color: var(--text);
-            font-family: 'Work Sans', sans-serif;
-            font-size: 0.85rem;
-            border-radius: 6px;
-        }
-        .select:focus, .search:focus { outline: none; border-color: var(--primary); }
-        .search { min-width: 200px; }
-
-        .leaderboard, .activities-list { display: flex; flex-direction: column; gap: 0.9rem; }
-
-        .leaderboard-item {
-            display: grid;
-            grid-template-columns: 60px 1fr auto;
-            align-items: center;
-            gap: 1.5rem;
-            padding: 1.25rem 1.5rem;
-            background: var(--dark-elevated);
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: all 0.3s ease;
-        }
-
-        .leaderboard-item:hover, .activity-item:hover {
-            background: rgba(252, 82, 0, 0.1);
-            border-color: var(--primary);
-            transform: translateX(5px);
-        }
-
-        .rank {
-            font-family: 'Bebas Neue', sans-serif;
-            font-size: 2rem;
-            text-align: center;
-            color: var(--text-secondary);
-        }
-        .rank.gold { color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
-        .rank.silver { color: #c0c0c0; text-shadow: 0 0 10px rgba(192, 192, 192, 0.5); }
-        .rank.bronze { color: #cd7f32; text-shadow: 0 0 10px rgba(205, 127, 50, 0.5); }
-
-        .athlete-info h3, .activity-info h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem; }
-        .athlete-stats, .activity-details { font-size: 0.85rem; color: var(--text-secondary); }
-
-        .athlete-value, .activity-distance {
-            font-family: 'Bebas Neue', sans-serif;
-            font-size: 1.8rem;
-            color: var(--primary);
-            text-align: right;
-        }
-
-        .inactive-note { margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
-
-        .activity-item {
-            display: grid;
-            grid-template-columns: auto 1fr auto;
-            align-items: center;
-            gap: 1.5rem;
-            padding: 1.25rem 1.5rem;
-            background: var(--dark-elevated);
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: all 0.3s ease;
-        }
-
-        .activity-icon {
-            width: 50px; height: 50px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.5rem;
-        }
-
-        .activity-stats { text-align: right; }
-        .activity-date { font-size: 0.85rem; color: var(--text-secondary); }
-
-        .more-wrap { text-align: center; margin-top: 1.5rem; }
-
-        .month-row {
-            display: grid;
-            grid-template-columns: 130px 1fr 110px 90px 110px 90px;
-            align-items: center;
-            gap: 1rem;
-            padding: 0.9rem 1.25rem;
-            background: var(--dark-elevated);
-            border-radius: 8px;
-            margin-bottom: 0.6rem;
-            font-size: 0.9rem;
-        }
-        .month-row.head {
-            background: transparent;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            font-size: 0.75rem;
-            font-weight: 600;
-            margin-bottom: 0.25rem;
-        }
-        .month-row .num { text-align: right; }
-        .bar-track { background: rgba(255, 255, 255, 0.06); border-radius: 4px; height: 14px; overflow: hidden; }
-        .bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: 4px; }
-
-        .footer { text-align: center; padding: 1rem 0 3rem; color: var(--text-secondary); font-size: 0.8rem; }
-
-        @media (max-width: 768px) {
-            .container { padding: 0 1rem; }
-            .logo { font-size: 2rem; }
-            .stat-value { font-size: 2rem; }
-            .stat-card { padding: 1.25rem; }
-            .section { padding: 1.25rem; }
-            .nav-btn { padding: 0.6rem 1rem; font-size: 0.8rem; }
-            .leaderboard-item { grid-template-columns: 44px 1fr; gap: 1rem; }
-            .athlete-value { grid-column: 2; text-align: left; }
-            .activity-item { grid-template-columns: auto 1fr; gap: 1rem; }
-            .activity-stats { grid-column: 2; text-align: left; }
-            .activity-distance { text-align: left; }
-            .filter-divider { display: none; }
-            .month-row { grid-template-columns: 90px 1fr 80px; }
-            .month-row .hide-sm { display: none; }
-        }
-    </style>
-</head>
-<body>
-    <div id="root"></div>
-
-    <script type="text/babel">
-        const { useState, useEffect, useMemo } = React;
-
-        // ---------------------------------------------------------------
-        // DATA SOURCE
-        // The dashboard reads the club spreadsheet exported as a CSV file
-        // that lives next to this page in the same GitHub repository.
-        // It tries each file name below, in order, and uses the first one
-        // it finds. To change the file, replace it in the repo (or add its
-        // name to this list).
-        // ---------------------------------------------------------------
-        const DATA_FILES = [
-            'MilesToGo_Raw data.csv',
-            'MilesToGo_Raw.data.csv',
-            'MilesToGo_Raw_data.csv',
-            'data.csv'
-        ];
-
-        const MI_TO_KM = 1.609344;
-        const YD_TO_M = 0.9144;
-        const PAGE_SIZE = 40;
-        const SWIM = 'Swim'; // swim distances are in yards, everything else in miles
-
-        const ICONS = {
-            'Run': '🏃', 'Trail Run': '🏃', 'Virtual Run': '🏃',
-            'Walk': '🚶', 'Hike': '🥾',
-            'Ride': '🚴', 'Virtual Ride': '🚴', 'Gravel Ride': '🚴',
-            'Swim': '🏊', 'Yoga': '🧘', 'Pilates': '🧘',
-            'Weight Training': '🏋️', 'Crossfit': '🏋️', 'Workout': '💪', 'HIIT': '💪',
-            'Tennis': '🎾', 'Padel': '🎾', 'Table Tennis': '🏓', 'Pickleball': '🏓',
-            'Badminton': '🏸', 'Cricket': '🏏', 'Football (Soccer)': '⚽',
-            'Basketball': '🏀', 'Volleyball': '🏐', 'Dance': '💃', 'Rowing': '🚣',
-            'Elliptical': '🏃', 'Stair-Stepper': '🪜', 'Physical Therapy': '🩺'
-        };
-
-        const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
-                        'August', 'September', 'October', 'November', 'December'];
-
-        const monthKey = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-        const monthLabel = (key) => {
-            const [y, m] = key.split('-');
-            return MONTHS[parseInt(m, 10) - 1] + ' ' + y;
-        };
-
-        const parseDate = (s) => {
-            s = (s || '').trim();
-            let m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
-            if (m) return new Date(+m[3], +m[1] - 1, +m[2]);
-            m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
-            if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
-            return null;
-        };
-
-        const parseCsv = (text) => {
-            const res = Papa.parse(text, {
-                header: true,
-                skipEmptyLines: true,
-                transformHeader: (h) => h.replace(/^\uFEFF/, '').trim()
-            });
-            const roster = new Set();
-            const rows = [];
-            let lastDate = null;
-
-            for (const r of res.data) {
-                const type = (r['Type of Activity'] || '').trim();
-                const athlete = (r['Athlete Name'] || '').trim();
-                const date = parseDate(r['Date']);
-                if (!type || !athlete || !date) continue;
-
-                roster.add(athlete);
-
-                const dist = parseFloat(r['Distance']);
-                let mins = parseFloat(r['Duration (mins)']);
-                if (isNaN(mins)) {
-                    const hrs = parseFloat(r['Duration (Hrs)']);
-                    mins = isNaN(hrs) ? 0 : hrs * 60;
-                }
-                const distance = isNaN(dist) ? 0 : dist;
-
-                // Rows with no distance and no time are the "0 data entry"
-                // placeholders - they keep the member on the roster only.
-                if (distance <= 0 && mins <= 0) continue;
-
-                rows.push({ type, athlete, date, dist: distance, mins });
-                if (!lastDate || date > lastDate) lastDate = date;
-            }
-
-            return { rows, roster: Array.from(roster).sort(), lastDate };
-        };
-
-        const loadData = async () => {
-            for (const file of DATA_FILES) {
-                try {
-                    const res = await fetch(encodeURI(file), { cache: 'no-cache' });
-                    if (!res.ok) continue;
-                    const text = await res.text();
-                    if (text.trim().startsWith('<')) continue; // an HTML error page, not a CSV
-                    const parsed = parseCsv(text);
-                    if (parsed.rows.length) return { ...parsed, source: file };
-                } catch (e) { /* try the next file name */ }
-            }
-            return null;
-        };
-
-        const App = () => {
-            const [status, setStatus] = useState('loading');
-            const [data, setData] = useState(null);
-            const [activeView, setActiveView] = useState('leaderboard');
-            const [imperial, setImperial] = useState(true);
-            const [periodMode, setPeriodMode] = useState('month'); // week | month | all
-            const [month, setMonth] = useState('');
-            const [typeFilter, setTypeFilter] = useState('all');
-            const [rankBy, setRankBy] = useState('dist'); // dist | time | count
-            const [search, setSearch] = useState('');
-            const [shown, setShown] = useState(PAGE_SIZE);
-
-            // Remember the unit preference
-            useEffect(() => {
-                try {
-                    const saved = localStorage.getItem('milestogo-imperial');
-                    if (saved !== null) setImperial(saved === 'true');
-                } catch (e) {}
-            }, []);
-            useEffect(() => {
-                try { localStorage.setItem('milestogo-imperial', String(imperial)); } catch (e) {}
-            }, [imperial]);
-
-            const applyData = (d) => {
-                setData(d);
-                setMonth(monthKey(d.lastDate));
-                setStatus('ready');
-            };
-
-            useEffect(() => {
-                loadData().then((d) => {
-                    if (d) applyData(d);
-                    else setStatus('error');
-                });
-            }, []);
-
-            useEffect(() => { setShown(PAGE_SIZE); }, [periodMode, month, typeFilter, search]);
-
-            const onPickFile = (e) => {
-                const file = e.target.files && e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = () => {
-                    const parsed = parseCsv(String(reader.result));
-                    if (parsed.rows.length) applyData({ ...parsed, source: file.name });
-                };
-                reader.readAsText(file);
-            };
-
-            const monthOptions = useMemo(() => {
-                if (!data) return [];
-                const set = new Set(data.rows.map((r) => monthKey(r.date)));
-                return Array.from(set).sort().reverse();
-            }, [data]);
-
-            const typeOptions = useMemo(() => {
-                if (!data) return [];
-                const counts = {};
-                data.rows.forEach((r) => { counts[r.type] = (counts[r.type] || 0) + 1; });
-                return Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
-            }, [data]);
-
-            const inPeriod = (d) => {
-                if (periodMode === 'all') return true;
-                if (periodMode === 'week') {
-                    const last = data.lastDate;
-                    const start = new Date(last.getFullYear(), last.getMonth(), last.getDate() - 6);
-                    return d >= start && d <= last;
-                }
-                return monthKey(d) === month;
-            };
-
-            const periodLabel = () => {
-                if (!data) return '';
-                if (periodMode === 'all') return 'All of ' + data.lastDate.getFullYear();
-                if (periodMode === 'week') {
-                    const last = data.lastDate;
-                    const start = new Date(last.getFullYear(), last.getMonth(), last.getDate() - 6);
-                    const f = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-                    return f(start) + ' - ' + f(last);
-                }
-                return monthLabel(month);
-            };
-
-            // ---------- formatting ----------
-            const fmtNum = (n, digits) => n.toLocaleString('en-US', {
-                minimumFractionDigits: digits, maximumFractionDigits: digits
-            });
-            const distText = (v, swim) => {
-                if (swim) return imperial ? fmtNum(v, 0) + ' yd' : fmtNum(v * YD_TO_M, 0) + ' m';
-                return imperial ? fmtNum(v, 1) + ' mi' : fmtNum(v * MI_TO_KM, 1) + ' km';
-            };
-            const hoursText = (mins) => fmtNum(mins / 60, 1) + ' h';
-            const durText = (mins) => {
-                const total = Math.round(mins);
-                const h = Math.floor(total / 60);
-                const m = total % 60;
-                return h > 0 ? h + 'h ' + m + 'm' : m + 'm';
-            };
-            const dateText = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-
-            // ---------- leaderboard ----------
-            const board = useMemo(() => {
-                if (!data || (periodMode === 'month' && !month)) return [];
-                const map = new Map(data.roster.map((n) => [n, { name: n, dist: 0, swim: 0, mins: 0, count: 0, days: new Set() }]));
-                for (const r of data.rows) {
-                    if (!inPeriod(r.date)) continue;
-                    if (typeFilter !== 'all' && r.type !== typeFilter) continue;
-                    const a = map.get(r.athlete);
-                    if (!a) continue;
-                    if (r.type === SWIM) a.swim += r.dist; else a.dist += r.dist;
-                    a.mins += r.mins;
-                    a.count += 1;
-                    a.days.add(r.date.getTime());
-                }
-                return Array.from(map.values()).map((a) => ({
-                    ...a,
-                    primary: typeFilter === SWIM ? a.swim : a.dist,
-                    activeDays: a.days.size
-                }));
-            }, [data, periodMode, month, typeFilter]);
-
-            const metricOf = (a) => rankBy === 'time' ? a.mins : rankBy === 'count' ? a.count : a.primary;
-
-            const ranked = useMemo(() => {
-                return board
-                    .filter((a) => a.count > 0)
-                    .sort((a, b) => (metricOf(b) - metricOf(a)) || a.name.localeCompare(b.name));
-            }, [board, rankBy]);
-
-            const idle = useMemo(() => board.filter((a) => a.count === 0).map((a) => a.name), [board]);
-
-            const q = search.trim().toLowerCase();
-            const visibleRanked = ranked
-                .map((a, i) => ({ ...a, rank: i + 1 }))
-                .filter((a) => !q || a.name.toLowerCase().includes(q));
-
-            const totals = useMemo(() => ({
-                dist: board.reduce((s, a) => s + a.dist, 0),
-                swim: board.reduce((s, a) => s + a.swim, 0),
-                mins: board.reduce((s, a) => s + a.mins, 0),
-                count: board.reduce((s, a) => s + a.count, 0),
-                active: board.filter((a) => a.count > 0).length
-            }), [board]);
-
-            // ---------- activity feed ----------
-            const feed = useMemo(() => {
-                if (!data || (periodMode === 'month' && !month)) return [];
-                return data.rows
-                    .filter((r) => inPeriod(r.date) && (typeFilter === 'all' || r.type === typeFilter))
-                    .sort((a, b) => (b.date - a.date) || a.athlete.localeCompare(b.athlete));
-            }, [data, periodMode, month, typeFilter]);
-
-            const visibleFeed = feed.filter((r) => !q || r.athlete.toLowerCase().includes(q));
-
-            // ---------- monthly trend ----------
-            const monthly = useMemo(() => {
-                if (!data) return [];
-                const map = new Map();
-                for (const r of data.rows) {
-                    if (typeFilter !== 'all' && r.type !== typeFilter) continue;
-                    const k = monthKey(r.date);
-                    if (!map.has(k)) map.set(k, { key: k, dist: 0, swim: 0, mins: 0, count: 0, people: new Set() });
-                    const m = map.get(k);
-                    if (r.type === SWIM) m.swim += r.dist; else m.dist += r.dist;
-                    m.mins += r.mins;
-                    m.count += 1;
-                    m.people.add(r.athlete);
-                }
-                return Array.from(map.values()).sort((a, b) => a.key.localeCompare(b.key));
-            }, [data, typeFilter]);
-
-            const exportToCSV = () => {
-                const unit = typeFilter === SWIM ? (imperial ? 'yd' : 'm') : (imperial ? 'mi' : 'km');
-                const headers = ['Rank', 'Name', 'Distance (' + unit + ')', 'Active time (hours)', 'Activities', 'Active days'];
-                const esc = (v) => '"' + String(v).replace(/"/g, '""') + '"';
-                const conv = (a) => typeFilter === SWIM
-                    ? (imperial ? a.primary : a.primary * YD_TO_M)
-                    : (imperial ? a.primary : a.primary * MI_TO_KM);
-                const lines = ranked.map((a, i) => [
-                    i + 1, esc(a.name), conv(a).toFixed(typeFilter === SWIM ? 0 : 2),
-                    (a.mins / 60).toFixed(2), a.count, a.activeDays
-                ].join(','));
-                const csv = [headers.join(','), ...lines].join('\n');
-                const blob = new Blob([csv], { type: 'text/csv' });
-                const url = window.URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = 'milestogo-leaderboard-' + periodLabel().replace(/[^A-Za-z0-9]+/g, '-') + '.csv';
-                link.click();
-                window.URL.revokeObjectURL(url);
-            };
-
-            // ---------- screens ----------
-            if (status === 'loading') {
-                return (
-                    <div className="app"><div className="loading">
-                        <div className="spinner"></div>
-                        <h2>Loading club data...</h2>
-                    </div></div>
-                );
-            }
-
-            if (status === 'error') {
-                return (
-                    <div className="app"><div className="container">
-                        <div className="error-banner">
-                            <h3>Couldn't load the club data file</h3>
-                            <p>The dashboard looks for the club spreadsheet exported as a CSV in the same
-                            folder as this page. It tried: {DATA_FILES.join(', ')}.</p>
-                            <p style={{ marginTop: '0.75rem' }}>Upload the CSV to the repository (or pick it
-                            here to preview it just on this device):</p>
-                            <input type="file" accept=".csv,text/csv" onChange={onPickFile} />
-                        </div>
-                    </div></div>
-                );
-            }
-
-            const swimOnly = typeFilter === SWIM;
-            const distCardValue = swimOnly ? distText(totals.swim, true) : distText(totals.dist, false);
-            const showSwimNote = typeFilter === 'all' && totals.swim > 0;
-
-            const filterBar = (
-                <div className="filter-bar">
-                    <div className="filter-group">
-                        <button className={'filter-btn ' + (periodMode === 'week' ? 'active' : '')} onClick={() => setPeriodMode('week')}>Last 7 Days</button>
-                        <button className={'filter-btn ' + (periodMode === 'month' ? 'active' : '')} onClick={() => setPeriodMode('month')}>Month</button>
-                        <button className={'filter-btn ' + (periodMode === 'all' ? 'active' : '')} onClick={() => setPeriodMode('all')}>All Time</button>
-                        {periodMode === 'month' && (
-                            <select className="select" value={month} onChange={(e) => setMonth(e.target.value)}>
-                                {monthOptions.map((k) => <option key={k} value={k}>{monthLabel(k)}</option>)}
-                            </select>
-                        )}
-                    </div>
-                    <div className="filter-divider"></div>
-                    <select className="select" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-                        <option value="all">All activities</option>
-                        {typeOptions.map((t) => <option key={t} value={t}>{t}</option>)}
-                    </select>
-                    <input className="search" type="search" placeholder="Search member..." value={search} onChange={(e) => setSearch(e.target.value)} />
-                </div>
-            );
-
-            return (
-                <div className="app">
-                    <header className="header">
-                        <div className="container">
-                            <div className="header-content">
-                                <div className="logo">MilesToGo Club</div>
-                                <nav className="nav">
-                                    <button className={'nav-btn ' + (activeView === 'leaderboard' ? 'active' : '')} onClick={() => setActiveView('leaderboard')}>Leaderboard</button>
-                                    <button className={'nav-btn ' + (activeView === 'activities' ? 'active' : '')} onClick={() => setActiveView('activities')}>Activities</button>
-                                    <button className={'nav-btn ' + (activeView === 'monthly' ? 'active' : '')} onClick={() => setActiveView('monthly')}>Monthly</button>
-                                    <div className="unit-toggle">
-                                        <button className={!imperial ? 'active' : ''} onClick={() => setImperial(false)}>Metric</button>
-                                        <button className={imperial ? 'active' : ''} onClick={() => setImperial(true)}>Imperial</button>
-                                    </div>
-                                </nav>
-                            </div>
-                        </div>
-                    </header>
-
-                    <main className="main">
-                        <div className="container">
-                            {activeView !== 'monthly' && (
-                                <div className="stats-grid">
-                                    <div className="stat-card">
-                                        <div className="stat-label">{swimOnly ? 'Swim Distance' : 'Total Distance'}</div>
-                                        <div className="stat-value">{distCardValue}</div>
-                                        <div className="stat-subtext">{showSwimNote ? 'plus ' + distText(totals.swim, true) + ' swimming' : periodLabel()}</div>
-                                    </div>
-                                    <div className="stat-card">
-                                        <div className="stat-label">Active Time</div>
-                                        <div className="stat-value">{hoursText(totals.mins)}</div>
-                                        <div className="stat-subtext">logged</div>
-                                    </div>
-                                    <div className="stat-card">
-                                        <div className="stat-label">Activities</div>
-                                        <div className="stat-value">{totals.count.toLocaleString('en-US')}</div>
-                                        <div className="stat-subtext">completed</div>
-                                    </div>
-                                    <div className="stat-card">
-                                        <div className="stat-label">Active Members</div>
-                                        <div className="stat-value">{totals.active}</div>
-                                        <div className="stat-subtext">of {data.roster.length} members</div>
-                                    </div>
-                                </div>
-                            )}
-
-                            {activeView === 'leaderboard' && (
-                                <div className="section">
-                                    <div className="section-header">
-                                        <h2 className="section-title">Leaderboard - {periodLabel()}</h2>
-                                        <button className="btn" onClick={exportToCSV}>Export CSV</button>
-                                    </div>
-                                    {filterBar}
-                                    <div className="filter-bar">
-                                        <span className="activity-details">Rank by</span>
-                                        <div className="filter-group">
-                                            <button className={'filter-btn ' + (rankBy === 'dist' ? 'active' : '')} onClick={() => setRankBy('dist')}>Distance</button>
-                                            <button className={'filter-btn ' + (rankBy === 'time' ? 'active' : '')} onClick={() => setRankBy('time')}>Active Time</button>
-                                            <button className={'filter-btn ' + (rankBy === 'count' ? 'active' : '')} onClick={() => setRankBy('count')}>Activities</button>
-                                        </div>
-                                    </div>
-
-                                    <div className="leaderboard">
-                                        {visibleRanked.map((a) => {
-                                            const parts = [];
-                                            if (rankBy !== 'count') parts.push(a.count + (a.count === 1 ? ' activity' : ' activities'));
-                                            if (rankBy !== 'time') parts.push(durText(a.mins) + ' active');
-                                            if (rankBy !== 'dist' && a.primary > 0) parts.push(distText(a.primary, swimOnly));
-                                            if (typeFilter === 'all' && a.swim > 0 && rankBy !== 'dist') parts.push('swim ' + distText(a.swim, true));
-                                            if (typeFilter === 'all' && a.swim > 0 && rankBy === 'dist') parts.push('swim ' + distText(a.swim, true));
-                                            parts.push(a.activeDays + (a.activeDays === 1 ? ' active day' : ' active days'));
-                                            const value = rankBy === 'dist' ? distText(a.primary, swimOnly)
-                                                        : rankBy === 'time' ? hoursText(a.mins)
-                                                        : a.count + (a.count === 1 ? ' activity' : ' activities');
-                                            return (
-                                                <div key={a.name} className="leaderboard-item">
-                                                    <div className={'rank ' + (a.rank === 1 ? 'gold' : a.rank === 2 ? 'silver' : a.rank === 3 ? 'bronze' : '')}>{a.rank}</div>
-                                                    <div className="athlete-info">
-                                                        <h3>{a.name}</h3>
-                                                        <div className="athlete-stats">{parts.join(' • ')}</div>
-                                                    </div>
-                                                    <div className="athlete-value">{value}</div>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-
-                                    {visibleRanked.length === 0 && (
-                                        <p className="inactive-note">No activity found for these filters.</p>
-                                    )}
-
-                                    {idle.length > 0 && !q && (
-                                        <p className="inactive-note">
-                                            No activity this period ({idle.length}): {idle.join(', ')}
-                                        </p>
-                                    )}
-                                </div>
-                            )}
-
-                            {activeView === 'activities' && (
-                                <div className="section">
-                                    <div className="section-header">
-                                        <h2 className="section-title">Activities - {periodLabel()}</h2>
-                                        <span className="activity-details">{visibleFeed.length.toLocaleString('en-US')} activities</span>
-                                    </div>
-                                    {filterBar}
-                                    <div className="activities-list">
-                                        {visibleFeed.slice(0, shown).map((r, i) => (
-                                            <div key={i} className="activity-item">
-                                                <div className="activity-icon">{ICONS[r.type] || '💪'}</div>
-                                                <div className="activity-info">
-                                                    <h3>{r.athlete}</h3>
-                                                    <div className="activity-details">{r.type}{r.mins > 0 ? ' • ' + durText(r.mins) : ''}</div>
-                                                </div>
-                                                <div className="activity-stats">
-                                                    <div className="activity-distance">{r.dist > 0 ? distText(r.dist, r.type === SWIM) : '-'}</div>
-                                                    <div className="activity-date">{dateText(r.date)}</div>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    {visibleFeed.length === 0 && <p className="inactive-note">No activities found for these filters.</p>}
-                                    {shown < visibleFeed.length && (
-                                        <div className="more-wrap">
-                                            <button className="btn secondary" onClick={() => setShown(shown + PAGE_SIZE)}>Show more</button>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
 
                             {activeView === 'monthly' && (() => {
                                 const val = (m) => swimOnly ? m.swim : m.dist;
