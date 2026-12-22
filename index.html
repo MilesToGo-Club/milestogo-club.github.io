@@ -833,9 +833,7 @@
             const renderRunners = () => {
                 const list = agg.filter((a) => a.runMi > 0 || a.runMin > 0);
                 return (
-                    <div className="grid-3">
-                        <RankList title="Runners - Overall" rows={sortBy(list, (a) => a.runMi)}
-                            valueOf={(a) => miText(a.runMi)} subOf={(a) => hrText(a.runMin)} />
+                    <div className="grid-2">
                         <RankList title="Runners - Men" rows={sortBy(byGender(list, 'M'), (a) => a.runMi)}
                             valueOf={(a) => miText(a.runMi)} subOf={(a) => hrText(a.runMin)} />
                         <RankList title="Runners - Women" rows={sortBy(byGender(list, 'F'), (a) => a.runMi)}
