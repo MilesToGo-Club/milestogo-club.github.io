@@ -286,6 +286,7 @@
 
         .filter-btn.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
         .filter-btn:hover { border-color: var(--primary); color: var(--text); }
+        .filter-btn.active:hover { color: var(--on-primary); }
 
         .select, .search {
             padding: 0.6rem 0.9rem;
@@ -649,15 +650,18 @@
             { id: 'other', label: 'Other Sports' },
             { id: 'miles', label: 'Overall - Miles' },
             { id: 'hours', label: 'Overall - Hours' },
-            { id: 'races', label: 'Races' },
+            { id: 'races', label: 'Race Results' },
             { id: 'prs', label: 'Club PRs' },
             { id: 'progress', label: "Club's Progress" }
         ];
 
         const rankClass = (n) => n === 1 ? 'gold' : n === 2 ? 'silver' : n === 3 ? 'bronze' : '';
 
-        const BoardsView = ({ data, info, imperial }) => {
-            const [board, setBoard] = useState('consistency');
+        // ids = which boards this view offers, in the order the buttons appear.
+        // With a single id the button row is hidden and the board's own name is the title.
+        const BoardsView = ({ data, info, imperial, ids, title }) => {
+            const list = ids.map((id) => BOARD_LIST.find((b) => b.id === id));
+            const [board, setBoard] = useState(ids[0]);
             const year = data.lastDate.getFullYear();
             const lastMonth = data.lastDate.getMonth(); // 0-based
             // The newest month is only "in progress" if the data stops before its last day
@@ -1022,13 +1026,15 @@
             return (
                 <div className="section">
                     <div className="section-header">
-                        <h2 className="section-title">Leaderboards - {year}</h2>
+                        <h2 className="section-title">{list.length === 1 ? list[0].label : title + ' - ' + year}</h2>
                     </div>
-                    <div className="subnav">
-                        {BOARD_LIST.map((b) => (
-                            <button key={b.id} className={'filter-btn ' + (board === b.id ? 'active' : '')} onClick={() => setBoard(b.id)}>{b.label}</button>
-                        ))}
-                    </div>
+                    {list.length > 1 && (
+                        <div className="subnav">
+                            {list.map((b) => (
+                                <button key={b.id} className={'filter-btn ' + (board === b.id ? 'active' : '')} onClick={() => setBoard(b.id)}>{b.label}</button>
+                            ))}
+                        </div>
+                    )}
                     {!info && ['walkers', 'runners', 'other', 'races', 'prs', 'progress'].includes(board) && (
                         <div className="board-intro warn">club-info.json could not be loaded, so the Men/Women split, race results and earlier years are missing.</div>
                     )}
@@ -1050,6 +1056,7 @@
             const [data, setData] = useState(null);
             const [info, setInfo] = useState(null);
             const [activeView, setActiveView] = useState('boards');
+            const [metricsTab, setMetricsTab] = useState('overview'); // overview | monthly | prs | progress
             const [imperial, setImperial] = useState(true);
             const [periodMode, setPeriodMode] = useState('month'); // week | month | all
             const [month, setMonth] = useState('');
@@ -1333,8 +1340,8 @@
                                     <button className={'nav-btn ' + (activeView === 'boards' ? 'active' : '')} onClick={() => setActiveView('boards')}>Leaderboards</button>
                                     <button className={'nav-btn ' + (activeView === 'activities' ? 'active' : '')} onClick={() => setActiveView('activities')}>Activities</button>
                                     <button className={'nav-btn ' + (activeView === 'members' ? 'active' : '')} onClick={() => setActiveView('members')}>Members</button>
-                                    <button className={'nav-btn ' + (activeView === 'monthly' ? 'active' : '')} onClick={() => setActiveView('monthly')}>Monthly</button>
                                     <button className={'nav-btn ' + (activeView === 'leaderboard' ? 'active' : '')} onClick={() => setActiveView('leaderboard')}>Club Metrics</button>
+                                    <button className={'nav-btn ' + (activeView === 'races' ? 'active' : '')} onClick={() => setActiveView('races')}>Races</button>
                                     <div className="unit-toggle">
                                         <button className={!imperial ? 'active' : ''} onClick={() => setImperial(false)}>Metric</button>
                                         <button className={imperial ? 'active' : ''} onClick={() => setImperial(true)}>Imperial</button>
@@ -1371,9 +1378,26 @@
                                 </div>
                             )}
 
-                            {activeView === 'boards' && <BoardsView data={data} info={info} imperial={imperial} />}
+                            {activeView === 'boards' && (
+                                <BoardsView data={data} info={info} imperial={imperial} title="Leaderboards"
+                                    ids={['runners', 'walkers', 'other', 'miles', 'hours', 'consistency']} />
+                            )}
+
+                            {activeView === 'races' && <BoardsView data={data} info={info} imperial={imperial} ids={['races']} />}
 
                             {activeView === 'leaderboard' && (
+                                <div className="subnav">
+                                    {[['overview', 'Overview'], ['monthly', 'Monthly'], ['prs', 'Club PRs'], ['progress', "Club's Progress"]].map(([id, label]) => (
+                                        <button key={id} className={'filter-btn ' + (metricsTab === id ? 'active' : '')} onClick={() => setMetricsTab(id)}>{label}</button>
+                                    ))}
+                                </div>
+                            )}
+
+                            {activeView === 'leaderboard' && (metricsTab === 'prs' || metricsTab === 'progress') && (
+                                <BoardsView key={metricsTab} data={data} info={info} imperial={imperial} ids={[metricsTab]} />
+                            )}
+
+                            {activeView === 'leaderboard' && metricsTab === 'overview' && (
                                 <div className="section">
                                     <div className="section-header">
                                         <h2 className="section-title">Club Metrics - {periodLabel()}</h2>
@@ -1509,7 +1533,7 @@
                                 );
                             })()}
 
-                            {activeView === 'monthly' && (() => {
+                            {activeView === 'leaderboard' && metricsTab === 'monthly' && (() => {
                                 const val = (m) => swimOnly ? m.swim : m.dist;
                                 const max = Math.max(1, ...monthly.map(val));
                                 return (
