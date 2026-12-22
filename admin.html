@@ -222,10 +222,11 @@
         <section class="card">
             <h2><span class="step-no">2</span> Activity export to import</h2>
             <p class="muted" style="margin-bottom:0.9rem;">
-                The CSV with the columns <code>Type</code>, <code>Location</code>, <code>Name</code>, <code>Date</code>,
-                <code>Distance</code>, <code>Duration</code> &mdash; the same file the Excel macro used.
+                The CSV file(s) with the columns <code>Type</code>, <code>Location</code>, <code>Name</code>, <code>Date</code>,
+                <code>Distance</code>, <code>Duration</code> &mdash; the same files the Excel macro used.
             </p>
-            <input type="file" id="importFile" accept=".csv,text/csv" disabled>
+            <input type="file" id="importFile" accept=".csv,text/csv" multiple disabled>
+            <p class="muted" style="margin-top:0.5rem;font-size:0.85rem;">You can choose several files at once (hold Ctrl or Shift, or Cmd on a Mac). They are combined and treated as one import.</p>
             <div id="importStatus"></div>
         </section>
 
@@ -353,61 +354,100 @@
         // ------------------------------------------------------------------
         // The macro, step by step: clean the import, reconcile by date, append.
         // ------------------------------------------------------------------
-        function buildPlan(importText, rawRows) {
-            const res = Papa.parse(importText, { header: true, skipEmptyLines: 'greedy', transformHeader: cleanHeader });
-            const fields = res.meta.fields || [];
-            const find = (...names) => fields.find((f) => names.includes(f.toLowerCase()));
-            const fType = find('type', 'type of activity');
-            const fLoc = find('location');
-            const fName = find('name', 'athlete name', 'athlete');
-            const fDate = find('date');
-            const fDist = find('distance');
-            const fDur = find('duration');
+        // Rows saved earlier with an athlete link (/athletes/12345) in the Name column are removed
+        // from the current data before reconciling, so the correct rows can be imported in their place.
+        const isLinkName = (n) => /^\/?athletes\/\d+/i.test(String(n || '').trim());
 
-            const missing = [];
-            if (!fType) missing.push('Type');
-            if (!fName) missing.push('Name');
-            if (!fDate) missing.push('Date');
-            if (missing.length) return { error: 'columns', missing, found: fields };
+        // importInput: one CSV text, or a list of { name, text } (several files at once).
+        function buildPlan(importInput, rawRowsIn) {
+            const rawRows = rawRowsIn.filter((r) => !isLinkName(r.name));
+            const repaired = rawRowsIn.length - rawRows.length;
+            const files = Array.isArray(importInput) ? importInput : [{ name: 'import.csv', text: importInput }];
+            const multi = files.length > 1;
 
             // Strict dates, as in the macro: every date must be valid before anything is changed.
             const badImport = [];
-            const warn = { duration: [], distance: [], blank: [] };
+            const warn = { duration: [], distance: [], blank: [], links: [] };
             const replaced = { Walk: 0, Run: 0, 'Other Sports': 0 };
             const rows = [];
+            const seenActivity = new Set();
+            const perFile = [];
+            let dupes = 0;
+            let idx = 0;
 
-            res.data.forEach((r, i) => {
-                const rowNo = i + 2; // the header is row 1
-                const d = parseDateText(r[fDate]);
-                if (!d) { badImport.push({ rowNo, value: String(r[fDate] || '') }); return; }
+            for (const file of files) {
+                const res = Papa.parse(file.text, { header: true, skipEmptyLines: 'greedy', transformHeader: cleanHeader });
+                const fields = res.meta.fields || [];
+                // Look for the names in the order given, so that "Name" wins over an "Athlete" column
+                // (newer exports have an "Athlete" column that holds a link like /athletes/12345, not a name).
+                const find = (...names) => {
+                    for (const n of names) {
+                        const f = fields.find((x) => x.toLowerCase() === n);
+                        if (f) return f;
+                    }
+                    return undefined;
+                };
+                const fType = find('type', 'type of activity');
+                const fLoc = find('location');
+                const fName = find('name', 'athlete name', 'athlete');
+                const fDate = find('date');
+                const fDist = find('distance');
+                const fDur = find('duration');
+                const fAct = find('activity', 'activity id');
 
-                let type = String(r[fType] || '').trim();
-                const location = fLoc ? String(r[fLoc] || '').toLowerCase() : '';
-                const name = String(r[fName] || '').trim();
+                const missing = [];
+                if (!fType) missing.push('Type');
+                if (!fName) missing.push('Name');
+                if (!fDate) missing.push('Date');
+                if (missing.length) return { error: 'columns', missing, found: fields, fileName: multi ? file.name : '' };
 
-                // "unknown" types are fixed using the Location text
-                if (type.toLowerCase() === 'unknown') {
-                    if (location.includes('walk')) type = 'Walk';
-                    else if (location.includes('run')) type = 'Run';
-                    else type = 'Other Sports';
-                    replaced[type]++;
-                }
+                let count = 0, fileDupes = 0;
+                res.data.forEach((r) => {
+                    const n = count + fileDupes + 2; // the header is row 1
+                    const rowNo = multi ? file.name + ':' + n : n;
+                    count++;
+                    const d = parseDateText(r[fDate]);
+                    if (!d) { badImport.push({ rowNo, value: String(r[fDate] || '') }); return; }
 
-                const distance = fDist ? String(r[fDist] || '').trim() : '';
-                if (distance && isNaN(Number(distance))) warn.distance.push(rowNo);
+                    // The same activity in two files (exports can overlap) is only counted once
+                    if (fAct) {
+                        const m = String(r[fAct] || '').match(/(\d{5,})/);
+                        if (m) {
+                            if (seenActivity.has(m[1])) { dupes++; fileDupes++; count--; return; }
+                            seenActivity.add(m[1]);
+                        }
+                    }
 
-                const dur = fDur ? parseDuration(r[fDur]) : { blank: true };
-                if (dur.bad) warn.duration.push(rowNo);
-                if (!type || !name) warn.blank.push(rowNo);
+                    let type = String(r[fType] || '').trim();
+                    const location = fLoc ? String(r[fLoc] || '').toLowerCase() : '';
+                    const name = String(r[fName] || '').trim();
 
-                rows.push({
-                    rowNo, key: d.key, dateText: d.text, type, name, distance,
-                    duration: dur.text || '',
-                    mins: dur.mins || (dur.bad ? '0.00' : ''),
-                    hrs: dur.hrs || (dur.bad ? '0.00' : ''),
-                    idx: i
+                    // "unknown" types are fixed using the Location text
+                    if (type.toLowerCase() === 'unknown') {
+                        if (location.includes('walk')) type = 'Walk';
+                        else if (location.includes('run')) type = 'Run';
+                        else type = 'Other Sports';
+                        replaced[type]++;
+                    }
+
+                    const distance = fDist ? String(r[fDist] || '').trim() : '';
+                    if (distance && isNaN(Number(distance))) warn.distance.push(rowNo);
+
+                    const dur = fDur ? parseDuration(r[fDur]) : { blank: true };
+                    if (dur.bad) warn.duration.push(rowNo);
+                    if (!type || !name) warn.blank.push(rowNo);
+                    if (isLinkName(name)) warn.links.push(rowNo);
+
+                    rows.push({
+                        rowNo, key: d.key, dateText: d.text, type, name, distance,
+                        duration: dur.text || '',
+                        mins: dur.mins || (dur.bad ? '0.00' : ''),
+                        hrs: dur.hrs || (dur.bad ? '0.00' : ''),
+                        idx: idx++
+                    });
                 });
-            });
+                perFile.push({ name: file.name, rows: res.data.length, dupes: fileDupes });
+            }
 
             const badRaw = [];
             const rawKeys = rawRows.map((r, i) => {
@@ -458,8 +498,8 @@
             }
 
             return {
-                importRows: rows.length, replaced, plan, stats, keptRaw, toAdd, warn,
-                suggestedComment, rawTotalBefore: rawRows.length
+                importRows: rows.length, files: perFile, dupes, replaced, plan, stats, keptRaw, toAdd, warn,
+                suggestedComment, rawTotalBefore: rawRowsIn.length, repaired
             };
         }
 
@@ -489,7 +529,7 @@
             $('rawStatus').innerHTML = '<strong>' + esc(name) + '</strong> &mdash; ' + fmt(parsed.rows.length) +
                 ' rows' + (last ? ', latest date ' + esc(last.text) : '') + (note ? '. ' + esc(note) : '');
             $('importFile').disabled = false;
-            if ($('importFile').files.length) runImport($('importFile').files[0]);
+            if ($('importFile').files.length) runImport(Array.from($('importFile').files));
         }
 
         function showRawPicker(msg) {
@@ -522,37 +562,43 @@
         });
 
         $('importFile').addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (file) runImport(file);
+            const files = Array.from(e.target.files);
+            if (files.length) runImport(files);
         });
 
-        function runImport(file) {
-            const reader = new FileReader();
-            reader.onload = () => {
-                result = buildPlan(String(reader.result), raw.rows);
-                renderResult(file.name);
-            };
-            reader.readAsText(file);
+        function readFileText(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve({ name: file.name, text: String(reader.result) });
+                reader.onerror = () => reject(reader.error);
+                reader.readAsText(file);
+            });
+        }
+
+        async function runImport(fileList) {
+            const files = await Promise.all(fileList.map(readFileText));
+            result = buildPlan(files, raw.rows);
+            renderResult(files.map((f) => f.name));
         }
 
         function badList(list) {
-            const shown = list.slice(0, 10).map((b) => '<li>Row ' + b.rowNo + ': ' + (b.value ? '&ldquo;' + esc(b.value) + '&rdquo;' : '(blank)') + '</li>').join('');
+            const shown = list.slice(0, 10).map((b) => '<li>' + (typeof b.rowNo === 'string' ? esc(b.rowNo) : 'Row ' + b.rowNo) + ': ' + (b.value ? '&ldquo;' + esc(b.value) + '&rdquo;' : '(blank)') + '</li>').join('');
             return '<ul class="plain">' + shown + (list.length > 10 ? '<li>...and ' + (list.length - 10) + ' more</li>' : '') + '</ul>';
         }
 
-        function renderResult(fileName) {
+        function renderResult(fileNames) {
             const status = $('importStatus');
             $('reviewCard').classList.add('hidden');
             $('publishCard').classList.add('hidden');
 
             if (result.error === 'columns') {
-                status.innerHTML = '<div class="status err"><strong>That file is missing a required column: ' + esc(result.missing.join(', ')) +
+                status.innerHTML = '<div class="status err"><strong>' + (result.fileName ? esc(result.fileName) + ' is' : 'That file is') + ' missing a required column: ' + esc(result.missing.join(', ')) +
                     '.</strong><br>Columns found: ' + esc(result.found.join(', ') || '(none)') + '</div>';
                 return;
             }
             if (result.error === 'dates') {
                 status.innerHTML = '<div class="status err"><strong>Stopped: ' + result.total + ' row(s) in the import file have a blank or invalid Date.</strong>' +
-                    badList(result.bad) + '<span class="muted">Row 1 is the header row. Fix those rows and choose the file again. Nothing has been changed.</span></div>';
+                    badList(result.bad) + '<span class="muted">Row 1 is the header row. Fix those rows and choose the file(s) again. Nothing has been changed.</span></div>';
                 return;
             }
             if (result.error === 'rawdates') {
@@ -561,7 +607,15 @@
                 return;
             }
 
-            status.innerHTML = '<div class="status ok">Read <strong>' + esc(fileName) + '</strong>: ' + fmt(result.importRows) + ' rows.</div>';
+            let readHtml = '';
+            if (fileNames.length === 1) {
+                readHtml = 'Read <strong>' + esc(fileNames[0]) + '</strong>: ' + fmt(result.importRows) + ' rows.';
+            } else {
+                readHtml = 'Read <strong>' + fileNames.length + ' files</strong>, ' + fmt(result.importRows) + ' rows in total:<ul class="plain">' +
+                    result.files.map((f) => '<li>' + esc(f.name) + ': ' + fmt(f.rows - f.dupes) + ' rows' + (f.dupes ? ' (' + fmt(f.dupes) + ' already in an earlier file)' : '') + '</li>').join('') + '</ul>';
+            }
+            if (result.dupes > 0 && fileNames.length === 1) readHtml += ' ' + fmt(result.dupes) + ' repeated activity row(s) in the file were counted once.';
+            status.innerHTML = '<div class="status ok">' + readHtml + '</div>';
 
             const added = result.toAdd.length;
             const skipped = result.stats.skippedMore + result.stats.skippedEqual;
@@ -601,11 +655,17 @@
                 html += '<h3>Cleaning</h3><ul class="plain"><li>' + repTotal + ' &ldquo;unknown&rdquo; activity type(s) fixed from the Location text: ' + parts.join(', ') + '.</li></ul>';
             }
 
+            if (result.repaired > 0) {
+                html += '<h3>Repair</h3><div class="status warn"><strong>' + fmt(result.repaired) + ' row(s) in the current data have an athlete link instead of a name</strong> ' +
+                    '(for example <code>/athletes/162664766</code>). They are removed from the updated file, and the correct rows from this import take their place.</div>';
+            }
+
             const w = result.warn;
             const warnLines = [];
             if (w.duration.length) warnLines.push(w.duration.length + ' row(s) have a Duration that is not H:MM:SS, so their time was set to 0 (rows ' + w.duration.slice(0, 8).join(', ') + (w.duration.length > 8 ? ', ...' : '') + ').');
             if (w.distance.length) warnLines.push(w.distance.length + ' row(s) have a Distance that is not a number (rows ' + w.distance.slice(0, 8).join(', ') + (w.distance.length > 8 ? ', ...' : '') + ').');
             if (w.blank.length) warnLines.push(w.blank.length + ' row(s) have a blank Type or Name (rows ' + w.blank.slice(0, 8).join(', ') + (w.blank.length > 8 ? ', ...' : '') + ').');
+            if (w.links.length) warnLines.push(w.links.length + ' row(s) have an athlete link instead of a name in the Name column (rows ' + w.links.slice(0, 8).join(', ') + (w.links.length > 8 ? ', ...' : '') + '). Check the file before publishing.');
             if (warnLines.length) {
                 html += '<h3>Check these</h3><div class="status warn"><ul class="plain" style="color:var(--text);">' +
                     warnLines.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul><span class="muted">Row 1 is the header row of the import file.</span></div>';
@@ -650,7 +710,8 @@
         });
 
         // For testing
-        window.MilesToGoAdmin = { parseDateText, parseDuration, parseRaw, buildPlan, buildOutputCsv };
+        window.MilesToGoAdmin = {
+            isLinkName, parseDateText, parseDuration, parseRaw, buildPlan, buildOutputCsv };
 
         loadRawFromSite();
     </script>
