@@ -14,22 +14,23 @@
         :root {
             --primary: #fc5200;
             --primary-dark: #d64400;
-            --secondary: #00d4ff;
-            --dark: #0a0e27;
-            --dark-elevated: #1a1f3a;
-            --dark-card: #252a45;
-            --text: #ffffff;
-            --text-secondary: #a0a5c0;
-            --danger: #ff3366;
-            --ok: #00e08a;
-            --warn: #ffaa00;
+            --secondary: #0088b3;
+            --dark: #f3f5fb;
+            --dark-elevated: #ffffff;
+            --dark-card: #eef1f9;
+            --text: #141a3a;
+            --text-secondary: #5a6384;
+            --danger: #d6204f;
+            --ok: #0a8a55;
+            --warn: #b36b00;
+            --on-primary: #ffffff;
         }
 
         body {
             font-family: 'Work Sans', sans-serif;
             background:
-                radial-gradient(ellipse at top right, rgba(252, 82, 0, 0.15) 0%, transparent 50%),
-                radial-gradient(ellipse at bottom left, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at top right, rgba(252, 82, 0, 0.07) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom left, rgba(0, 136, 179, 0.06) 0%, transparent 50%),
                 var(--dark);
             background-attachment: fixed;
             color: var(--text);
@@ -70,7 +71,7 @@
 
         .card {
             background: var(--dark-card);
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(20, 26, 58, 0.09);
             border-radius: 12px;
             padding: 1.75rem;
             margin-bottom: 1.5rem;
@@ -109,7 +110,7 @@
             padding: 0.6rem 1.1rem;
             margin-right: 0.9rem;
             background: var(--dark-elevated);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(20, 26, 58, 0.2);
             color: var(--text);
             border-radius: 6px;
             font-family: inherit;
@@ -121,7 +122,7 @@
         .text-input {
             padding: 0.65rem 0.9rem;
             background: var(--dark-elevated);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(20, 26, 58, 0.15);
             color: var(--text);
             font-family: inherit;
             font-size: 0.95rem;
@@ -135,7 +136,7 @@
             padding: 0.8rem 1.6rem;
             background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             border: none;
-            color: var(--text);
+            color: var(--on-primary);
             font-family: inherit;
             font-weight: 700;
             font-size: 0.9rem;
@@ -149,7 +150,7 @@
         }
         .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(252, 82, 0, 0.4); }
         .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-        .btn.secondary { background: var(--dark-elevated); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .btn.secondary { background: var(--dark-elevated); color: var(--text); border: 1px solid rgba(20, 26, 58, 0.2); }
 
         .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
         .mini { background: var(--dark-elevated); border-radius: 10px; padding: 1rem 1.1rem; border-top: 3px solid var(--secondary); }
@@ -161,7 +162,7 @@
 
         table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
         th { text-align: left; color: var(--text-secondary); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; padding: 0.5rem 0.75rem; }
-        td { padding: 0.55rem 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+        td { padding: 0.55rem 0.75rem; border-top: 1px solid rgba(20, 26, 58, 0.09); }
         td.num, th.num { text-align: right; }
         .table-wrap { overflow-x: auto; border-radius: 8px; background: var(--dark-elevated); }
         tr.add td:last-child { color: var(--ok); }
@@ -176,7 +177,7 @@
         .field label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.4rem; }
 
         ol.steps { margin-left: 1.25rem; line-height: 1.9; }
-        code { background: rgba(0, 0, 0, 0.35); padding: 0.1rem 0.45rem; border-radius: 4px; font-size: 0.85rem; }
+        code { background: #e6e9f4; padding: 0.1rem 0.45rem; border-radius: 4px; font-size: 0.85rem; }
 
         .hidden { display: none; }
         .actions { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; }
