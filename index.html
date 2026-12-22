@@ -419,6 +419,97 @@
             .month-row { grid-template-columns: 90px 1fr 80px; }
             .month-row .hide-sm { display: none; }
         }
+
+        /* ---------- Boards ---------- */
+        .subnav { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .grid-2, .grid-3 { display: grid; gap: 1.25rem; align-items: start; }
+        .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .span-all { grid-column: 1 / -1; }
+        .board-card {
+            background: var(--dark-elevated);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            padding: 1.25rem 1.25rem 0.75rem;
+        }
+        .board-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.4rem;
+            letter-spacing: 0.05em;
+            color: var(--secondary);
+            margin-bottom: 0.75rem;
+        }
+        .board-row {
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.55rem 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .board-row .rank { font-size: 1.5rem; }
+        .board-name { font-weight: 600; font-size: 0.95rem; overflow-wrap: anywhere; }
+        .board-sub { display: block; font-weight: 400; font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px; }
+        .board-value { font-family: 'Bebas Neue', sans-serif; font-size: 1.35rem; color: var(--primary); text-align: right; white-space: nowrap; }
+        .board-value.mono { font-family: 'Work Sans', sans-serif; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1rem; }
+        .board-foot { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6; padding: 0.75rem 0.25rem 0.5rem; }
+        .board-intro {
+            background: var(--dark-elevated);
+            border-left: 3px solid var(--secondary);
+            border-radius: 6px;
+            padding: 0.9rem 1.1rem;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin-bottom: 1.25rem;
+        }
+        .board-intro strong { color: var(--text); }
+        .board-intro.warn { border-left-color: var(--danger); }
+        .empty-note { color: var(--text-secondary); font-size: 0.9rem; padding: 0.5rem 0 1rem; }
+        .legend-row { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 0.55rem 0; border-top: 1px solid rgba(255, 255, 255, 0.06); font-size: 0.88rem; }
+        .legend-row span { color: var(--text-secondary); }
+        .muted { color: var(--text-secondary); }
+
+        .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.06); }
+        .tbl { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: var(--dark-elevated); font-variant-numeric: tabular-nums; }
+        .tbl th, .tbl td { padding: 0.55rem 0.7rem; text-align: right; white-space: nowrap; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .tbl th { background: rgba(0, 0, 0, 0.25); color: var(--text-secondary); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+        .tbl th.sorted { color: var(--primary); }
+        .tbl td.sorted { color: var(--primary); }
+        .tbl .left { text-align: left; }
+        .tbl .strong { font-weight: 700; }
+        .tbl tbody tr:hover { background: rgba(252, 82, 0, 0.08); }
+        .tbl .sticky { position: sticky; left: 0; background: var(--dark-elevated); z-index: 1; }
+        .tbl thead .sticky { background: #151a33; }
+        .tbl tbody tr:hover .sticky { background: #2b2540; }
+        .name-cell { font-weight: 600; min-width: 170px; }
+        .live-row td { background: rgba(0, 212, 255, 0.06); }
+        .rank-sm { display: inline-block; min-width: 1.6rem; text-align: center; font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; color: var(--text-secondary); }
+        .rank-sm.gold { color: #ffd700; } .rank-sm.silver { color: #c0c0c0; } .rank-sm.bronze { color: #cd7f32; }
+        .tier-badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; background: rgba(0, 212, 255, 0.15); color: var(--secondary); font-size: 0.75rem; font-weight: 700; }
+        .raffle { color: var(--secondary); font-size: 0.8rem; }
+
+        .cons-tbl td.cell-pts { text-align: center; font-weight: 700; padding: 0.35rem 0.5rem; line-height: 1.1; }
+        .cons-tbl td.cell-pts small { display: block; font-weight: 400; font-size: 0.65rem; color: var(--text-secondary); }
+        .cons-tbl td.p4 { background: rgba(0, 200, 120, 0.28); }
+        .cons-tbl td.p3 { background: rgba(0, 200, 120, 0.18); }
+        .cons-tbl td.p2 { background: rgba(255, 190, 0, 0.16); }
+        .cons-tbl td.p1 { background: rgba(255, 120, 0, 0.14); }
+        .cons-tbl td.p0 { color: var(--text-secondary); }
+        .cons-tbl td.live { outline: 1px dashed rgba(0, 212, 255, 0.6); outline-offset: -3px; }
+
+        .bar-row { display: grid; grid-template-columns: 3rem 1fr auto; align-items: center; gap: 0.75rem; padding: 0.4rem 0 0.7rem; }
+        .bar-year { font-size: 0.85rem; color: var(--text-secondary); }
+        .bar-track { background: rgba(255, 255, 255, 0.07); border-radius: 999px; height: 12px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--primary-dark)); }
+        .bar-fill.live { background: linear-gradient(90deg, var(--secondary), #0098b8); }
+        .bar-val { font-size: 0.85rem; font-weight: 600; min-width: 3.5rem; text-align: right; }
+
+        @media (max-width: 1000px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 700px) {
+            .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+            .subnav .filter-btn { padding: 0.5rem 0.8rem; font-size: 0.78rem; }
+        }
     </style>
 </head>
 <body>
@@ -507,11 +598,21 @@
                 // placeholders - they keep the member on the roster only.
                 if (distance <= 0 && mins <= 0) continue;
 
-                rows.push({ type, athlete, date, dist: distance, mins });
+                rows.push({ type, athlete, date, dist: distance, mins, recon: /recon/i.test(r['Comment'] || '') });
                 if (!lastDate || date > lastDate) lastDate = date;
             }
 
             return { rows, roster: Array.from(roster).sort(), lastDate };
+        };
+
+        // Extra club data that a CSV cannot hold (Men/Women split, race results,
+        // personal records, earlier years). Optional: boards still work without it.
+        const loadInfo = async () => {
+            try {
+                const res = await fetch('club-info.json', { cache: 'no-cache' });
+                if (!res.ok) return null;
+                return await res.json();
+            } catch (e) { return null; }
         };
 
         const loadData = async () => {
@@ -528,9 +629,423 @@
             return null;
         };
 
+        // ---------------------------------------------------------------
+        // BOARDS - the dashboards that used to live in the Excel workbook.
+        // Everything is calculated from the raw CSV, except the few things a
+        // CSV cannot know (Men/Women split, race results, PRs, past years),
+        // which come from club-info.json.
+        // ---------------------------------------------------------------
+        const WALK_TYPES = ['Walk'];
+        const RUN_TYPES = ['Run', 'Trail Run', 'Virtual Run'];
+        const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        const BOARD_LIST = [
+            { id: 'consistency', label: 'Consistency Challenge' },
+            { id: 'walkers', label: 'Walkers' },
+            { id: 'runners', label: 'Runners' },
+            { id: 'other', label: 'Other Sports' },
+            { id: 'miles', label: 'Overall - Miles' },
+            { id: 'hours', label: 'Overall - Hours' },
+            { id: 'races', label: 'Races' },
+            { id: 'prs', label: 'Club PRs' },
+            { id: 'progress', label: "Club's Progress" }
+        ];
+
+        const rankClass = (n) => n === 1 ? 'gold' : n === 2 ? 'silver' : n === 3 ? 'bronze' : '';
+
+        const BoardsView = ({ data, info, imperial }) => {
+            const [board, setBoard] = useState('consistency');
+            const year = data.lastDate.getFullYear();
+            const lastMonth = data.lastDate.getMonth(); // 0-based
+            // The newest month is only "in progress" if the data stops before its last day
+            const monthOpen = data.lastDate.getDate() < new Date(year, lastMonth + 1, 0).getDate();
+
+            const fmt = (n, d) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+            const miText = (mi) => imperial ? fmt(mi, 1) + ' mi' : fmt(mi * MI_TO_KM, 1) + ' km';
+            const hrText = (mins) => fmt(mins / 60, 1) + ' h';
+            const genderOf = (name) => (info && info.members && info.members[name]) || null;
+
+            // ---- year-to-date totals per member, split Walk / Run / Other ----
+            const agg = useMemo(() => {
+                const map = new Map(data.roster.map((n) => [n, {
+                    name: n, walkMi: 0, walkMin: 0, runMi: 0, runMin: 0, othMin: 0, count: 0
+                }]));
+                for (const r of data.rows) {
+                    if (r.date.getFullYear() !== year) continue;
+                    const a = map.get(r.athlete);
+                    if (!a) continue;
+                    a.count += 1;
+                    if (WALK_TYPES.includes(r.type)) { a.walkMi += r.dist; a.walkMin += r.mins; }
+                    else if (RUN_TYPES.includes(r.type)) { a.runMi += r.dist; a.runMin += r.mins; }
+                    else a.othMin += r.mins;
+                }
+                return Array.from(map.values()).map((a) => ({
+                    ...a,
+                    totMi: a.walkMi + a.runMi,
+                    totMin: a.walkMin + a.runMin + a.othMin
+                }));
+            }, [data]);
+
+            // ---- consistency challenge: points per month ----
+            const cons = useMemo(() => {
+                const rules = (info && info.consistency) || {
+                    minsPerMonth: 600,
+                    dayPoints: [{ days: 20, points: 3 }, { days: 15, points: 2 }, { days: 10, points: 1 }],
+                    raffle: [], prizes: []
+                };
+                const per = new Map(data.roster.map((n) => [n, Array.from({ length: 12 }, () => ({ mins: 0, days: new Set(), recon: false }))]));
+                for (const r of data.rows) {
+                    if (r.date.getFullYear() !== year) continue;
+                    const m = per.get(r.athlete);
+                    if (!m) continue;
+                    const c = m[r.date.getMonth()];
+                    c.mins += r.mins;
+                    c.days.add(r.date.getDate());
+                    if (r.recon) c.recon = true;
+                }
+                const dayPts = (d) => {
+                    for (const t of rules.dayPoints) if (d >= t.days) return t.points;
+                    return 0;
+                };
+                const rows = Array.from(per.entries()).map(([name, months]) => {
+                    const cells = months.map((c, i) => {
+                        if (i > lastMonth) return null;
+                        const days = c.days.size;
+                        const pMins = c.mins >= rules.minsPerMonth ? 1 : 0;
+                        const pDays = dayPts(days);
+                        return { mins: c.mins, days, pMins, pDays, pts: pMins + pDays, recon: c.recon };
+                    });
+                    const points = cells.reduce((s, c) => s + (c ? c.pts : 0), 0);
+                    const days = cells.reduce((s, c) => s + (c ? c.days : 0), 0);
+                    return { name, cells, points, days };
+                }).filter((r) => r.days > 0);
+                rows.sort((a, b) => (b.points - a.points) || (b.days - a.days) || a.name.localeCompare(b.name));
+                return { rules, rows, maxPoints: 4 * (lastMonth + 1) };
+            }, [data, info]);
+
+            const raffleFor = (points) => {
+                const t = (cons.rules.raffle || []).find((x) => points >= x.points);
+                return t ? t.text.split(' (')[0] : '';
+            };
+
+            // ---- small building blocks ----
+            const Empty = ({ children }) => <div className="empty-note">{children}</div>;
+
+            const RankList = ({ title, rows, valueOf, subOf, unitNote }) => (
+                <div className="board-card">
+                    <h3 className="board-title">{title}</h3>
+                    {rows.length === 0 && <Empty>No activity logged yet.</Empty>}
+                    {rows.map((a, i) => (
+                        <div key={a.name} className="board-row">
+                            <div className={'rank ' + rankClass(i + 1)}>{i + 1}</div>
+                            <div className="board-name">{a.name}{subOf && <span className="board-sub">{subOf(a)}</span>}</div>
+                            <div className="board-value">{valueOf(a)}</div>
+                        </div>
+                    ))}
+                    {unitNote && <div className="board-foot">{unitNote}</div>}
+                </div>
+            );
+
+            const byGender = (list, g) => list.filter((a) => genderOf(a.name) === g);
+            const sortBy = (list, f) => list.slice().sort((a, b) => (f(b) - f(a)) || a.name.localeCompare(b.name));
+
+            // ---------------- screens ----------------
+            const renderConsistency = () => {
+                const shownMonths = SHORT_MONTHS.slice(0, lastMonth + 1);
+                const anyRecon = cons.rows.some((r) => r.cells.some((c) => c && c.recon));
+                return (
+                    <div>
+                        <div className="board-intro">
+                            <strong>How it works.</strong> Each month you earn up to 4 points: 1 point for logging at least {cons.rules.minsPerMonth / 60} hours
+                            ({cons.rules.minsPerMonth} minutes), plus up to 3 points for active days
+                            ({(cons.rules.dayPoints || []).map((t) => t.points + ' pt for ' + t.days + '+ days').join(', ')}).
+                            Maximum so far: <strong>{cons.maxPoints}</strong> points.
+                            {monthOpen ? ' ' + SHORT_MONTHS[lastMonth] + ' is still in progress.' : ''}
+                        </div>
+                        <div className="table-wrap">
+                            <table className="tbl cons-tbl">
+                                <thead>
+                                    <tr>
+                                        <th>#</th><th className="left sticky">Athlete</th>
+                                        {shownMonths.map((m) => <th key={m}>{m}</th>)}
+                                        <th>Points</th><th>Active days</th><th className="left">Raffle</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {cons.rows.map((r, i) => (
+                                        <tr key={r.name}>
+                                            <td><span className={'rank-sm ' + rankClass(i + 1)}>{i + 1}</span></td>
+                                            <td className="left sticky name-cell">{r.name}</td>
+                                            {r.cells.map((c, mi) => c && (
+                                                <td key={mi} className={'cell-pts p' + c.pts + (mi === lastMonth && monthOpen ? ' live' : '')}
+                                                    title={Math.round(c.mins) + ' min, ' + c.days + ' active days' + (c.recon ? ' (includes reconciled data)' : '')}>
+                                                    {c.pts}{c.recon ? '*' : ''}<small>{c.days}d</small>
+                                                </td>
+                                            ))}
+                                            <td className="strong">{r.points}</td>
+                                            <td>{r.days}</td>
+                                            <td className="left raffle">{raffleFor(r.points)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div className="board-foot">
+                            Each cell shows points earned and active days. Raffle column shows tickets if the year ended today.
+                            {anyRecon && ' * = month includes a reconciled batch of data, so active days may be undercounted.'}
+                        </div>
+                        <div className="grid-2">
+                            <div className="board-card">
+                                <h3 className="board-title">Raffle tickets</h3>
+                                {(cons.rules.raffle || []).map((x) => (
+                                    <div key={x.points} className="legend-row"><strong>{x.points}+ points</strong><span>{x.text}</span></div>
+                                ))}
+                            </div>
+                            <div className="board-card">
+                                <h3 className="board-title">Prizes</h3>
+                                {(cons.rules.prizes || []).map((x) => <div key={x} className="legend-row"><span>{x}</span></div>)}
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            const renderWalkers = () => {
+                const list = agg.filter((a) => a.walkMi > 0 || a.walkMin > 0);
+                return (
+                    <div className="grid-2">
+                        <RankList title="Walkers - Men" rows={sortBy(byGender(list, 'M'), (a) => a.walkMi)}
+                            valueOf={(a) => miText(a.walkMi)} subOf={(a) => hrText(a.walkMin)} />
+                        <RankList title="Walkers - Women" rows={sortBy(byGender(list, 'F'), (a) => a.walkMi)}
+                            valueOf={(a) => miText(a.walkMi)} subOf={(a) => hrText(a.walkMin)} />
+                    </div>
+                );
+            };
+
+            const renderRunners = () => {
+                const list = agg.filter((a) => a.runMi > 0 || a.runMin > 0);
+                return (
+                    <div className="grid-3">
+                        <RankList title="Runners - Overall" rows={sortBy(list, (a) => a.runMi)}
+                            valueOf={(a) => miText(a.runMi)} subOf={(a) => hrText(a.runMin)} />
+                        <RankList title="Runners - Men" rows={sortBy(byGender(list, 'M'), (a) => a.runMi)}
+                            valueOf={(a) => miText(a.runMi)} subOf={(a) => hrText(a.runMin)} />
+                        <RankList title="Runners - Women" rows={sortBy(byGender(list, 'F'), (a) => a.runMi)}
+                            valueOf={(a) => miText(a.runMi)} subOf={(a) => hrText(a.runMin)} />
+                    </div>
+                );
+            };
+
+            const renderOther = () => {
+                const list = agg.filter((a) => a.othMin > 0);
+                return (
+                    <div className="grid-2">
+                        <RankList title="Other Sports - Men" rows={sortBy(byGender(list, 'M'), (a) => a.othMin)}
+                            valueOf={(a) => hrText(a.othMin)} />
+                        <RankList title="Other Sports - Women" rows={sortBy(byGender(list, 'F'), (a) => a.othMin)}
+                            valueOf={(a) => hrText(a.othMin)} />
+                        <div className="board-foot span-all">
+                            Other sports covers everything that is not a walk or a run: workouts, yoga, cycling, tennis, swimming and so on, ranked by time.
+                        </div>
+                    </div>
+                );
+            };
+
+            const tierOf = (a) => {
+                const tiers = (info && info.tiers) || [];
+                let best = null;
+                for (const t of tiers) if (a.totMi >= t.miles || a.totMin / 60 >= t.hours) best = t;
+                return best;
+            };
+
+            const renderOverall = (byHours) => {
+                const list = sortBy(agg.filter((a) => a.count > 0), byHours ? (a) => a.totMin : (a) => a.totMi);
+                const tiers = (info && info.tiers) || [];
+                return (
+                    <div>
+                        <div className="table-wrap">
+                            <table className="tbl">
+                                <thead>
+                                    <tr>
+                                        <th rowSpan="2">#</th><th rowSpan="2" className="left sticky">Athlete</th>
+                                        <th colSpan="2">Walk</th><th colSpan="2">Run</th><th>Other</th><th colSpan="2">Total</th>
+                                        {tiers.length > 0 && <th rowSpan="2" className="left">Tier</th>}
+                                    </tr>
+                                    <tr>
+                                        <th>{imperial ? 'Miles' : 'Km'}</th><th>Hours</th>
+                                        <th>{imperial ? 'Miles' : 'Km'}</th><th>Hours</th>
+                                        <th>Hours</th>
+                                        <th className={byHours ? '' : 'sorted'}>{imperial ? 'Miles' : 'Km'}</th>
+                                        <th className={byHours ? 'sorted' : ''}>Hours</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {list.map((a, i) => {
+                                        const t = tierOf(a);
+                                        const cv = (mi) => fmt(imperial ? mi : mi * MI_TO_KM, 1);
+                                        return (
+                                            <tr key={a.name}>
+                                                <td><span className={'rank-sm ' + rankClass(i + 1)}>{i + 1}</span></td>
+                                                <td className="left sticky name-cell">{a.name}</td>
+                                                <td>{cv(a.walkMi)}</td><td>{fmt(a.walkMin / 60, 1)}</td>
+                                                <td>{cv(a.runMi)}</td><td>{fmt(a.runMin / 60, 1)}</td>
+                                                <td>{fmt(a.othMin / 60, 1)}</td>
+                                                <td className={'strong ' + (byHours ? '' : 'sorted')}>{cv(a.totMi)}</td>
+                                                <td className={'strong ' + (byHours ? 'sorted' : '')}>{fmt(a.totMin / 60, 1)}</td>
+                                                {tiers.length > 0 && <td className="left">{t ? <span className="tier-badge">Tier {t.tier}</span> : <span className="muted">-</span>}</td>}
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div className="board-foot">
+                            Total miles = walk + run. Total hours = walk + run + other sports. Swimming counts toward hours only.
+                        </div>
+                        {tiers.length > 0 && (
+                            <div className="board-card" style={{ marginTop: '1.25rem' }}>
+                                <h3 className="board-title">Tiers</h3>
+                                {tiers.map((t) => (
+                                    <div key={t.tier} className="legend-row">
+                                        <strong>Tier {t.tier} - {t.prize}</strong>
+                                        <span>{t.miles} miles or {t.hours} hours</span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            const TimedList = ({ title, results, noteCol }) => (
+                <div className="board-card">
+                    <h3 className="board-title">{title}</h3>
+                    {results.map((r) => (
+                        <div key={r.rank + r.name} className="board-row">
+                            <div className={'rank ' + rankClass(r.rank)}>{r.rank}</div>
+                            <div className="board-name">{r.name}{noteCol && r.note && <span className="board-sub">{r.note}</span>}</div>
+                            <div className="board-value mono">{r.time}</div>
+                        </div>
+                    ))}
+                </div>
+            );
+
+            const renderRaces = () => {
+                const races = (info && info.races) || [];
+                if (!races.length) return <Empty>No race results yet.</Empty>;
+                return (
+                    <div className="grid-2">
+                        {races.map((race) => race.kind === 'timed'
+                            ? <TimedList key={race.title} title={race.title} results={race.results} noteCol />
+                            : (
+                                <div key={race.title} className="board-card">
+                                    <h3 className="board-title">{race.title}</h3>
+                                    {race.results.map((r) => (
+                                        <div key={r.rank + r.name} className="board-row">
+                                            <div className={'rank ' + rankClass(r.rank)}>{r.rank}</div>
+                                            <div className="board-name">{r.name}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            ))}
+                    </div>
+                );
+            };
+
+            const renderPrs = () => {
+                const prs = (info && info.prs) || [];
+                if (!prs.length) return <Empty>No personal records yet.</Empty>;
+                return (
+                    <div className="grid-3">
+                        {prs.map((p) => <TimedList key={p.title} title={p.title} results={p.results} />)}
+                    </div>
+                );
+            };
+
+            const renderProgress = () => {
+                const hist = ((info && info.progress) || []).slice();
+                const active = agg.filter((a) => a.count > 0).length;
+                const miles = agg.reduce((s, a) => s + a.totMi, 0);
+                const hours = agg.reduce((s, a) => s + a.totMin, 0) / 60;
+                hist.push({ year, athletes: data.roster.length, active, miles, hours, live: true });
+                const maxMiles = Math.max(...hist.map((h) => h.miles || 0), 1);
+                const maxHours = Math.max(...hist.map((h) => h.hours || 0), 1);
+                const cell = (v, d) => v == null ? <span className="muted">n/a</span> : fmt(v, d);
+                return (
+                    <div>
+                        <div className="table-wrap">
+                            <table className="tbl">
+                                <thead>
+                                    <tr>
+                                        <th className="left">Year</th><th># of athletes</th><th>Active athletes</th><th>Active participation</th>
+                                        <th>Miles on foot</th><th>Hours spent</th><th>Avg hours / athlete</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {hist.map((h) => (
+                                        <tr key={h.year} className={h.live ? 'live-row' : ''}>
+                                            <td className="left strong">{h.year}{h.live ? ' (so far)' : ''}</td>
+                                            <td>{h.athletes}</td><td>{h.active}</td>
+                                            <td>{Math.round(h.active / h.athletes * 100)}%</td>
+                                            <td>{cell(h.miles, 0)}</td><td>{cell(h.hours, 0)}</td>
+                                            <td>{h.hours == null ? <span className="muted">n/a</span> : fmt(h.hours / h.athletes, 1)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div className="grid-2" style={{ marginTop: '1.25rem' }}>
+                            {[['Miles on foot', 'miles', maxMiles, 0], ['Hours spent', 'hours', maxHours, 0]].map(([label, key, max, d]) => (
+                                <div key={key} className="board-card">
+                                    <h3 className="board-title">{label} by year</h3>
+                                    {hist.map((h) => (
+                                        <div key={h.year} className="bar-row">
+                                            <span className="bar-year">{h.year}</span>
+                                            <div className="bar-track"><div className={'bar-fill' + (h.live ? ' live' : '')} style={{ width: ((h[key] || 0) / max * 100) + '%' }}></div></div>
+                                            <span className="bar-val">{h[key] == null ? 'n/a' : fmt(h[key], d)}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
+                        <div className="board-foot">
+                            Miles on foot = walking plus running. {year} figures are calculated live from the data; earlier years are fixed history.
+                            An athlete counts as active once they have logged at least one activity in the year.
+                        </div>
+                    </div>
+                );
+            };
+
+            return (
+                <div className="section">
+                    <div className="section-header">
+                        <h2 className="section-title">Club Boards - {year}</h2>
+                    </div>
+                    <div className="subnav">
+                        {BOARD_LIST.map((b) => (
+                            <button key={b.id} className={'filter-btn ' + (board === b.id ? 'active' : '')} onClick={() => setBoard(b.id)}>{b.label}</button>
+                        ))}
+                    </div>
+                    {!info && ['walkers', 'runners', 'other', 'races', 'prs', 'progress'].includes(board) && (
+                        <div className="board-intro warn">club-info.json could not be loaded, so the Men/Women split, race results and earlier years are missing.</div>
+                    )}
+                    {board === 'consistency' && renderConsistency()}
+                    {board === 'walkers' && renderWalkers()}
+                    {board === 'runners' && renderRunners()}
+                    {board === 'other' && renderOther()}
+                    {board === 'miles' && renderOverall(false)}
+                    {board === 'hours' && renderOverall(true)}
+                    {board === 'races' && renderRaces()}
+                    {board === 'prs' && renderPrs()}
+                    {board === 'progress' && renderProgress()}
+                </div>
+            );
+        };
+
         const App = () => {
             const [status, setStatus] = useState('loading');
             const [data, setData] = useState(null);
+            const [info, setInfo] = useState(null);
             const [activeView, setActiveView] = useState('leaderboard');
             const [imperial, setImperial] = useState(true);
             const [periodMode, setPeriodMode] = useState('month'); // week | month | all
@@ -558,6 +1073,8 @@
                 setMonth(monthKey(d.lastDate));
                 setStatus('ready');
             };
+
+            useEffect(() => { loadInfo().then(setInfo); }, []);
 
             useEffect(() => {
                 loadData().then((d) => {
@@ -814,6 +1331,7 @@
                                     <button className={'nav-btn ' + (activeView === 'activities' ? 'active' : '')} onClick={() => setActiveView('activities')}>Activities</button>
                                     <button className={'nav-btn ' + (activeView === 'members' ? 'active' : '')} onClick={() => setActiveView('members')}>Members</button>
                                     <button className={'nav-btn ' + (activeView === 'monthly' ? 'active' : '')} onClick={() => setActiveView('monthly')}>Monthly</button>
+                                    <button className={'nav-btn ' + (activeView === 'boards' ? 'active' : '')} onClick={() => setActiveView('boards')}>Boards</button>
                                     <div className="unit-toggle">
                                         <button className={!imperial ? 'active' : ''} onClick={() => setImperial(false)}>Metric</button>
                                         <button className={imperial ? 'active' : ''} onClick={() => setImperial(true)}>Imperial</button>
@@ -849,6 +1367,8 @@
                                     </div>
                                 </div>
                             )}
+
+                            {activeView === 'boards' && <BoardsView data={data} info={info} imperial={imperial} />}
 
                             {activeView === 'leaderboard' && (
                                 <div className="section">
@@ -1025,6 +1545,7 @@
                             <div className="footer">
                                 Data through {dateText(data.lastDate)} • {data.rows.length.toLocaleString('en-US')} logged activities
                                 • Distances are miles (swimming in yards)
+                                • <a href="admin.html" style={{ color: 'inherit' }}>Admin</a>
                             </div>
                         </div>
                     </main>

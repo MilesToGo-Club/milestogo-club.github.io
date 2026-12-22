@@ -1,0 +1,475 @@
+{
+ "_about": "Static club data that is not in the raw CSV. Edit by hand when results change. members: M or F decides which Men/Women board a member appears on (members left out only appear on the overall boards).",
+ "members": {
+  "Ambigadevi Selvaraj": "F",
+  "Anand Krishnan": "M",
+  "Anantha Rajan": "M",
+  "Anell Viswanadha": "M",
+  "Aruna Devi": "F",
+  "Ashok pitchai nadar": "M",
+  "Chetan Pallai Venkata": "M",
+  "Dhanalakshmi Vinod": "F",
+  "Divya Rao": "F",
+  "Gayathri Perumal": "F",
+  "Gomathi Anand": "F",
+  "Jayakumar Ponniah": "M",
+  "Kanimozhi Murthi": "F",
+  "Karthiga Ashok": "F",
+  "Karthikeyan Arunachalam": "M",
+  "Kayur Mehta": "M",
+  "Navaneetha Soundara Rajan": "F",
+  "Pragathi Kesavalu": "F",
+  "Preethi Ramesh": "F",
+  "Raghurajan Sivan": "M",
+  "Ravi Kumar Sundaram": "M",
+  "Sananth Karthikeyan S.": "M",
+  "Saravanan Swaminathan": "M",
+  "Satya Munnangi": "M",
+  "Senthil VM": "M",
+  "Somasundaram Elumalai": "M",
+  "Sowjanya Pasumurthy": "F",
+  "Sugan B": "F",
+  "Sundar Desikan": "M",
+  "Thilaga Lakshmi": "F",
+  "Udayakumar Karuppanan": "M",
+  "Vaishnavi Ramprabhu": "F",
+  "Venkata Pasumurthy": "M",
+  "Venkatramanan Krishnasami": "M",
+  "Vijayalakshmi Chittampalli": "F",
+  "VinodKumar Kandeth Velayudhan": "M",
+  "ram prabhu": "M"
+ },
+ "races": [
+  {
+   "title": "Fall 5K Race - Adults",
+   "kind": "timed",
+   "results": [
+    {
+     "rank": 1,
+     "name": "Raghurajan Sivan",
+     "time": "0:25:15",
+     "note": "5K PR"
+    },
+    {
+     "rank": 2,
+     "name": "Saravanan Swaminathan",
+     "time": "0:30:34",
+     "note": "5K PR"
+    },
+    {
+     "rank": 3,
+     "name": "Anantharajan",
+     "time": "0:32:13",
+     "note": "Second fastest 5K"
+    },
+    {
+     "rank": 4,
+     "name": "Venkatramanan K",
+     "time": "0:33:40",
+     "note": "Second fastest 5K"
+    },
+    {
+     "rank": 5,
+     "name": "Kanimozhi",
+     "time": "0:36:11",
+     "note": ""
+    },
+    {
+     "rank": 6,
+     "name": "Kayur Mehta",
+     "time": "0:37:12",
+     "note": "Stopped in lap 2 for injured Dhruv"
+    },
+    {
+     "rank": 7,
+     "name": "Divya",
+     "time": "0:39:56",
+     "note": "First 5k and Sub 40 without any practice"
+    },
+    {
+     "rank": 8,
+     "name": "Venkat P",
+     "time": "0:44:26",
+     "note": "Jog and walk"
+    },
+    {
+     "rank": 9,
+     "name": "Chetan",
+     "time": "0:51:00",
+     "note": "Jog and walk"
+    },
+    {
+     "rank": 10,
+     "name": "Aruna Devi",
+     "time": "0:57:37",
+     "note": "Walk"
+    },
+    {
+     "rank": 11,
+     "name": "Thilaga Lakshmi",
+     "time": "0:58:32",
+     "note": "Walk"
+    }
+   ]
+  },
+  {
+   "title": "1 Mile Race - Kids",
+   "kind": "names",
+   "results": [
+    {
+     "rank": 1,
+     "name": "Dhruv Mehta"
+    },
+    {
+     "rank": 2,
+     "name": "Sachith Raghurajan"
+    },
+    {
+     "rank": 3,
+     "name": "Aegan"
+    },
+    {
+     "rank": 4,
+     "name": "Aadhav"
+    },
+    {
+     "rank": 5,
+     "name": "Thuruvan"
+    },
+    {
+     "rank": 6,
+     "name": "Sushanth"
+    },
+    {
+     "rank": 7,
+     "name": "Shanvika"
+    },
+    {
+     "rank": 8,
+     "name": "Vinuhari"
+    }
+   ]
+  }
+ ],
+ "prs": [
+  {
+   "title": "Men's 5K",
+   "results": [
+    {
+     "rank": 1,
+     "name": "Raghurajan Sivan",
+     "time": "0:25:15"
+    },
+    {
+     "rank": 2,
+     "name": "Ashok Kumar",
+     "time": "0:27:04"
+    },
+    {
+     "rank": 3,
+     "name": "Satya Munnangi",
+     "time": "0:27:34"
+    },
+    {
+     "rank": 4,
+     "name": "Somasundaram",
+     "time": "0:27:57"
+    },
+    {
+     "rank": 5,
+     "name": "Ramprabhu",
+     "time": "0:28:21"
+    },
+    {
+     "rank": 6,
+     "name": "Jayakumar Ponniah",
+     "time": "0:28:32"
+    },
+    {
+     "rank": 7,
+     "name": "Ravi kumar Sundaram",
+     "time": "0:30:23"
+    },
+    {
+     "rank": 8,
+     "name": "Saravanan Swaminathan",
+     "time": "0:30:34"
+    },
+    {
+     "rank": 9,
+     "name": "Anantharajan",
+     "time": "0:31:54"
+    },
+    {
+     "rank": 10,
+     "name": "Kayur Mehta",
+     "time": "0:32:11"
+    },
+    {
+     "rank": 11,
+     "name": "Venkatramanan",
+     "time": "0:32:18"
+    },
+    {
+     "rank": 12,
+     "name": "Venkata Pasumurthy",
+     "time": "0:33:03"
+    },
+    {
+     "rank": 13,
+     "name": "Sundar Desikan",
+     "time": "0:42:48"
+    }
+   ]
+  },
+  {
+   "title": "Men's 10K",
+   "results": [
+    {
+     "rank": 1,
+     "name": "Raghurajan Sivan",
+     "time": "0:52:36"
+    },
+    {
+     "rank": 2,
+     "name": "Satya Munnangi",
+     "time": "0:56:13"
+    },
+    {
+     "rank": 3,
+     "name": "Ashok Kumar",
+     "time": "1:00:32"
+    },
+    {
+     "rank": 4,
+     "name": "Jayakumar Ponniah",
+     "time": "1:00:35"
+    },
+    {
+     "rank": 5,
+     "name": "Ravi kumar Sundaram",
+     "time": "1:01:48"
+    },
+    {
+     "rank": 6,
+     "name": "Ramprabhu",
+     "time": "1:04:09"
+    },
+    {
+     "rank": 7,
+     "name": "Anantharajan",
+     "time": "1:10:50"
+    },
+    {
+     "rank": 8,
+     "name": "Saravanan Swaminathan",
+     "time": "1:11:14"
+    },
+    {
+     "rank": 9,
+     "name": "Kayur Mehta",
+     "time": "1:11:51"
+    },
+    {
+     "rank": 10,
+     "name": "Venkata Pasumurthy",
+     "time": "1:19:17"
+    }
+   ]
+  },
+  {
+   "title": "Men's Half Marathon",
+   "results": [
+    {
+     "rank": 1,
+     "name": "Raghurajan Sivan",
+     "time": "1:57:55"
+    },
+    {
+     "rank": 2,
+     "name": "Satya Munnangi",
+     "time": "2:13:00"
+    },
+    {
+     "rank": 3,
+     "name": "Ravi kumar Sundaram",
+     "time": "2:27:21"
+    },
+    {
+     "rank": 4,
+     "name": "Ashok Kumar",
+     "time": "2:27:52"
+    },
+    {
+     "rank": 5,
+     "name": "Ramprabhu",
+     "time": "2:55:06"
+    },
+    {
+     "rank": 6,
+     "name": "Anantharajan",
+     "time": "3:02:58"
+    }
+   ]
+  },
+  {
+   "title": "Women's 5K",
+   "results": [
+    {
+     "rank": 1,
+     "name": "Pragathi Kesavalu",
+     "time": "0:31:07"
+    },
+    {
+     "rank": 2,
+     "name": "Kanimozhi Murthi",
+     "time": "0:31:18"
+    },
+    {
+     "rank": 3,
+     "name": "Dhanalakshmi Vinod",
+     "time": "0:32:05"
+    },
+    {
+     "rank": 4,
+     "name": "Vijayalakshmi",
+     "time": "0:39:14"
+    },
+    {
+     "rank": 5,
+     "name": "Divya Rao",
+     "time": "0:39:56"
+    },
+    {
+     "rank": 6,
+     "name": "Karthiga",
+     "time": "0:40:33"
+    },
+    {
+     "rank": 7,
+     "name": "Ambiga Devi",
+     "time": "0:41:10"
+    },
+    {
+     "rank": 8,
+     "name": "Preethi Ramesh",
+     "time": "0:43:46"
+    }
+   ]
+  },
+  {
+   "title": "Women's 10K",
+   "results": [
+    {
+     "rank": 1,
+     "name": "Pragathi Kesavalu",
+     "time": "1:03:53"
+    },
+    {
+     "rank": 2,
+     "name": "Kanimozhi Murthi",
+     "time": "1:08:16"
+    }
+   ]
+  }
+ ],
+ "progress": [
+  {
+   "year": 2021,
+   "athletes": 3,
+   "active": 3,
+   "miles": null,
+   "hours": null
+  },
+  {
+   "year": 2022,
+   "athletes": 10,
+   "active": 4,
+   "miles": 1349.0,
+   "hours": 389.0
+  },
+  {
+   "year": 2023,
+   "athletes": 12,
+   "active": 6,
+   "miles": 2230.0,
+   "hours": 595.0
+  },
+  {
+   "year": 2024,
+   "athletes": 19,
+   "active": 10,
+   "miles": 3960.0,
+   "hours": 1606.0
+  },
+  {
+   "year": 2025,
+   "athletes": 35,
+   "active": 20,
+   "miles": 13805.0,
+   "hours": 6731.0
+  }
+ ],
+ "tiers": [
+  {
+   "tier": 1,
+   "prize": "1 Raffle Ticket",
+   "miles": 300,
+   "hours": 100
+  },
+  {
+   "tier": 2,
+   "prize": "2 Raffle Tickets",
+   "miles": 600,
+   "hours": 200
+  },
+  {
+   "tier": 3,
+   "prize": "3 Raffle Tickets",
+   "miles": 900,
+   "hours": 300
+  },
+  {
+   "tier": 4,
+   "prize": "4 Raffle Tickets",
+   "miles": 1200,
+   "hours": 400
+  }
+ ],
+ "consistency": {
+  "minsPerMonth": 600,
+  "dayPoints": [
+   {
+    "days": 20,
+    "points": 3
+   },
+   {
+    "days": 15,
+    "points": 2
+   },
+   {
+    "days": 10,
+    "points": 1
+   }
+  ],
+  "raffle": [
+   {
+    "points": 45,
+    "text": "3 Raffle Tickets (1 entry to all 3 prizes)"
+   },
+   {
+    "points": 40,
+    "text": "2 Raffle Tickets (1 entry to 2nd & 3rd prizes)"
+   },
+   {
+    "points": 35,
+    "text": "1 Raffle Ticket (1 entry to 3rd prize)"
+   }
+  ],
+  "prizes": [
+   "1st Prize - Amazon Gift Card $50",
+   "2nd Prize - Amazon Gift Card $25",
+   "3rd Prize (3 winners) - Amazon Gift Card $10"
+  ]
+ }
+}
