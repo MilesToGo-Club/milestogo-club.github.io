@@ -425,6 +425,7 @@
         }
 
         /* ---------- Boards ---------- */
+        .year-pick { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; }
         .subnav { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
         .grid-2, .grid-3 { display: grid; gap: 1.25rem; align-items: start; }
         .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -580,6 +581,7 @@
                 transformHeader: (h) => h.replace(/^\uFEFF/, '').trim()
             });
             const roster = new Set();
+            const firstYear = {};
             const rows = [];
             let lastDate = null;
 
@@ -590,6 +592,7 @@
                 if (!type || !athlete || !date) continue;
 
                 roster.add(athlete);
+                if (!(athlete in firstYear) || date.getFullYear() < firstYear[athlete]) firstYear[athlete] = date.getFullYear();
 
                 const dist = parseFloat(r['Distance']);
                 let mins = parseFloat(r['Duration (mins)']);
@@ -607,7 +610,7 @@
                 if (!lastDate || date > lastDate) lastDate = date;
             }
 
-            return { rows, roster: Array.from(roster).sort(), lastDate };
+            return { rows, roster: Array.from(roster).sort(), lastDate, firstYear };
         };
 
         // Extra club data that a CSV cannot hold (Men/Women split, race results,
@@ -664,10 +667,16 @@
         const BoardsView = ({ data, info, imperial, ids, title }) => {
             const list = ids.map((id) => BOARD_LIST.find((b) => b.id === id));
             const [board, setBoard] = useState(ids[0]);
-            const year = data.lastDate.getFullYear();
-            const lastMonth = data.lastDate.getMonth(); // 0-based
+            // Years that have data, newest first. The newest year is the default.
+            const years = useMemo(() => Array.from(new Set(data.rows.map((r) => r.date.getFullYear()))).sort((a, b) => b - a), [data]);
+            const latestYear = data.lastDate.getFullYear();
+            const [selYear, setSelYear] = useState(latestYear);
+            const year = years.includes(selYear) ? selYear : latestYear;
+            const isLatest = year === latestYear;
+            // Past years are complete; only the newest year can still be running
+            const lastMonth = isLatest ? data.lastDate.getMonth() : 11; // 0-based
             // The newest month is only "in progress" if the data stops before its last day
-            const monthOpen = data.lastDate.getDate() < new Date(year, lastMonth + 1, 0).getDate();
+            const monthOpen = isLatest && data.lastDate.getDate() < new Date(year, lastMonth + 1, 0).getDate();
 
             const fmt = (n, d) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
             const miText = (mi) => imperial ? fmt(mi, 1) + ' mi' : fmt(mi * MI_TO_KM, 1) + ' km';
@@ -692,6 +701,28 @@
                     ...a,
                     totMi: a.walkMi + a.runMi,
                     totMin: a.walkMin + a.runMin + a.othMin
+                }));
+            }, [data, year]);
+
+            // ---- club progress per year, built from the CSV ----
+            const progressCsv = useMemo(() => {
+                const m = new Map();
+                for (const r of data.rows) {
+                    const y = r.date.getFullYear();
+                    if (!m.has(y)) m.set(y, { year: y, who: new Set(), miles: 0, mins: 0 });
+                    const h = m.get(y);
+                    h.who.add(r.athlete);
+                    h.mins += r.mins;
+                    if (WALK_TYPES.includes(r.type) || RUN_TYPES.includes(r.type)) h.miles += r.dist;
+                }
+                const first = Object.values(data.firstYear || {});
+                return Array.from(m.values()).map((h) => ({
+                    year: h.year,
+                    athletes: first.filter((fy) => fy <= h.year).length,
+                    active: h.who.size,
+                    miles: h.miles,
+                    hours: h.mins / 60,
+                    live: h.year === latestYear && data.lastDate < new Date(h.year, 11, 31)
                 }));
             }, [data]);
 
@@ -730,7 +761,7 @@
                 }).filter((r) => r.days > 0);
                 rows.sort((a, b) => (b.points - a.points) || (b.days - a.days) || a.name.localeCompare(b.name));
                 return { rules, rows, maxPoints: 4 * (lastMonth + 1) };
-            }, [data, info]);
+            }, [data, info, year]);
 
             const raffleFor = (points) => {
                 const t = (cons.rules.raffle || []).find((x) => points >= x.points);
@@ -884,7 +915,7 @@
                         cards.push({ title: c.key + ' - ' + gl, c, podium, skipped });
                     }
                 }
-                const openYear = data.lastDate < new Date(year, 11, 31);
+                const openYear = isLatest && data.lastDate < new Date(year, 11, 31);
                 return (
                     <div>
                         <div className="board-intro">
@@ -934,7 +965,6 @@
                                     <tr>
                                         <th rowSpan="2">#</th><th rowSpan="2" className="left sticky">Athlete</th>
                                         <th colSpan="2">Walk</th><th colSpan="2">Run</th><th>Other</th><th colSpan="2">Total</th>
-                                        {tiers.length > 0 && <th rowSpan="2" className="left">Tier</th>}
                                         {byHours && tiers.length > 0 && <th rowSpan="2" className="left">Raffle tickets</th>}
                                     </tr>
                                     <tr>
@@ -958,7 +988,6 @@
                                                 <td>{fmt(a.othMin / 60, 1)}</td>
                                                 <td className={'strong ' + (byHours ? '' : 'sorted')}>{cv(a.totMi)}</td>
                                                 <td className={'strong ' + (byHours ? 'sorted' : '')}>{fmt(a.totMin / 60, 1)}</td>
-                                                {tiers.length > 0 && <td className="left">{t ? <span className="tier-badge">Tier {t.tier}</span> : <span className="muted">-</span>}</td>}
                                                 {byHours && tiers.length > 0 && <td className="left raffle">{t ? t.prize : ''}</td>}
                                             </tr>
                                         );
@@ -971,10 +1000,10 @@
                         </div>
                         {tiers.length > 0 && (
                             <div className="board-card" style={{ marginTop: '1.25rem' }}>
-                                <h3 className="board-title">Tiers</h3>
+                                <h3 className="board-title">Raffle Tickets</h3>
                                 {tiers.map((t) => (
                                     <div key={t.tier} className="legend-row">
-                                        <strong>Tier {t.tier} - {t.prize}</strong>
+                                        <strong>{t.prize}</strong>
                                         <span>{t.miles} miles or {t.hours} hours</span>
                                     </div>
                                 ))}
@@ -1036,11 +1065,10 @@
             };
 
             const renderProgress = () => {
-                const hist = ((info && info.progress) || []).slice();
-                const active = agg.filter((a) => a.count > 0).length;
-                const miles = agg.reduce((s, a) => s + a.totMi, 0);
-                const hours = agg.reduce((s, a) => s + a.totMin, 0) / 60;
-                hist.push({ year, athletes: data.roster.length, active, miles, hours, live: true });
+                // Years that are in the CSV are calculated from it; older years come from club-info.json
+                const csvYears = progressCsv.map((h) => h.year);
+                const hist = ((info && info.progress) || []).filter((h) => !csvYears.includes(h.year)).concat(progressCsv)
+                    .sort((a, b) => a.year - b.year);
                 const maxMiles = Math.max(...hist.map((h) => h.miles || 0), 1);
                 const maxHours = Math.max(...hist.map((h) => h.hours || 0), 1);
                 const cell = (v, d) => v == null ? <span className="muted">n/a</span> : fmt(v, d);
@@ -1092,7 +1120,14 @@
             return (
                 <div className="section">
                     <div className="section-header">
-                        <h2 className="section-title">{list.length === 1 ? list[0].label : title + ' - ' + year}</h2>
+                        <h2 className="section-title">{list.length === 1 && list[0].id !== 'awards' ? list[0].label : (list.length === 1 ? list[0].label : title) + ' - ' + year}</h2>
+                        {years.length > 1 && ['consistency', 'walkers', 'runners', 'other', 'miles', 'hours', 'awards'].includes(board) && (
+                            <label className="year-pick">Year
+                                <select className="select" value={year} onChange={(e) => setSelYear(parseInt(e.target.value, 10))}>
+                                    {years.map((y) => <option key={y} value={y}>{y}</option>)}
+                                </select>
+                            </label>
+                        )}
                     </div>
                     {list.length > 1 && (
                         <div className="subnav">

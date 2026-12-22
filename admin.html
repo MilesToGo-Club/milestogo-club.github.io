@@ -275,7 +275,7 @@
         ];
         const UPLOAD_URL = 'https://github.com/milestogo-club/milestogo-club.github.io/upload/main';
         const RAW_FIELDS = ['Type of Activity', 'Athlete Name', 'Date', 'Distance', 'Duration',
-                            'Duration (mins)', 'Duration (Hrs)', 'Comment'];
+                            'Duration (mins)', 'Duration (Hrs)', 'Comment', 'Activity ID'];
 
         // ------------------------------------------------------------------
         // Helpers
@@ -328,6 +328,18 @@
             };
         }
 
+        // The activity number from an Activity column (/activities/21189019335 or just the number)
+        const idOf = (v) => { const m = String(v == null ? '' : v).match(/(\d{5,})/); return m ? m[1] : ''; };
+        // Two rows with no activity number are "the same" if type, athlete and duration agree
+        const durKey = (duration, mins) => {
+            const d = parseDuration(duration);
+            if (d.text) return d.text;
+            const m = parseFloat(mins);
+            return isNaN(m) ? '' : 'm' + Math.round(m);
+        };
+        const contentKey = (type, name, duration, mins) =>
+            String(type || '').trim().toLowerCase() + '|' + String(name || '').trim().toLowerCase() + '|' + durKey(duration, mins);
+
         const cleanHeader = (h) => String(h).replace(/^\uFEFF/, '').replace(/"/g, '').trim();
 
         // ------------------------------------------------------------------
@@ -346,7 +358,8 @@
                 duration: r['Duration'] || '',
                 mins: r['Duration (mins)'] || '',
                 hrs: r['Duration (Hrs)'] || '',
-                comment: r['Comment'] || ''
+                comment: r['Comment'] || '',
+                actId: idOf(r['Activity ID'])
             }));
             return { rows };
         }
@@ -410,12 +423,10 @@
                     if (!d) { badImport.push({ rowNo, value: String(r[fDate] || '') }); return; }
 
                     // The same activity in two files (exports can overlap) is only counted once
-                    if (fAct) {
-                        const m = String(r[fAct] || '').match(/(\d{5,})/);
-                        if (m) {
-                            if (seenActivity.has(m[1])) { dupes++; fileDupes++; count--; return; }
-                            seenActivity.add(m[1]);
-                        }
+                    const actId = fAct ? idOf(r[fAct]) : '';
+                    if (actId) {
+                        if (seenActivity.has(actId)) { dupes++; fileDupes++; count--; return; }
+                        seenActivity.add(actId);
                     }
 
                     let type = String(r[fType] || '').trim();
@@ -439,7 +450,7 @@
                     if (isLinkName(name)) warn.links.push(rowNo);
 
                     rows.push({
-                        rowNo, key: d.key, dateText: d.text, type, name, distance,
+                        rowNo, key: d.key, dateText: d.text, type, name, distance, actId,
                         duration: dur.text || '',
                         mins: dur.mins || (dur.bad ? '0.00' : ''),
                         hrs: dur.hrs || (dur.bad ? '0.00' : ''),
@@ -463,34 +474,83 @@
             // Sort the import by date, oldest first (stable)
             rows.sort((a, b) => (a.key - b.key) || (a.idx - b.idx));
 
-            const newCounts = new Map();
-            const rawCounts = new Map();
-            rows.forEach((r) => newCounts.set(r.key, (newCounts.get(r.key) || 0) + 1));
-            rawKeys.forEach((k) => { if (k != null) rawCounts.set(k, (rawCounts.get(k) || 0) + 1); });
+            // Reconcile, date by date (oldest first). Activities are compared one by one:
+            //   1. same Activity ID as a row already in the data -> a duplicate, skipped
+            //   2. rows saved before IDs were kept are matched on type + athlete + duration;
+            //      a match is a duplicate, and the row gets its Activity ID so later imports use the ID
+            //   3. what is left is new and is added. Old rows that match nothing in the import are replaced
+            //      by the import's new rows when there are at least as many of them; otherwise both are
+            //      left alone and the date is flagged. Dates holding reconciled data are never touched.
+            const rawIdSet = new Set(rawRows.map((r) => r.actId).filter(Boolean));
+            const rawByKey = new Map();
+            rawRows.forEach((r, i) => { const k = rawKeys[i]; if (k == null) return; if (!rawByKey.has(k)) rawByKey.set(k, []); rawByKey.get(k).push(i); });
+            const newByKey = new Map();
+            rows.forEach((r) => { if (!newByKey.has(r.key)) newByKey.set(r.key, []); newByKey.get(r.key).push(r); });
 
-            // For each date, oldest first:
-            //   existing data has fewer rows -> drop that date from the existing data (the import replaces it)
-            //   existing data has more or the same number -> drop that date from the import
             const plan = [];
-            const dropRaw = new Set();
+            const dropRawIdx = new Set();
             const dropNew = new Set();
-            const stats = { removedFromRaw: 0, skippedMore: 0, skippedEqual: 0 };
-            [...newCounts.keys()].sort((a, b) => a - b).forEach((k) => {
-                const n = newCounts.get(k);
-                const w = rawCounts.get(k) || 0;
+            const backfill = new Map();
+            const stats = { removedFromRaw: 0, idDupes: 0, contentDupes: 0, backfilled: 0, held: 0 };
+            const held = []; // new rows the page will not add by itself; the admin decides (include / ignore)
+            const holdRows = (k, list, reason, Ridx) => {
+                list.forEach((row) => {
+                    dropNew.add(row);
+                    const same = Ridx.filter((i) => rawRows[i].name.trim().toLowerCase() === row.name.trim().toLowerCase())
+                        .map((i) => rawRows[i]);
+                    held.push({
+                        row, reason, include: false, dateText: keyToText(k), dateRows: Ridx.length,
+                        reconRows: Ridx.filter((i) => /recon/i.test(rawRows[i].comment)).length, sameAthlete: same
+                    });
+                });
+            };
+
+            [...newByKey.keys()].sort((a, b) => a - b).forEach((k) => {
+                const A = newByKey.get(k);
+                const Ridx = rawByKey.get(k) || [];
+                let dup = 0;
+                const rem = [];
+                A.forEach((row) => {
+                    if (row.actId && rawIdSet.has(row.actId)) { dup++; stats.idDupes++; dropNew.add(row); } else rem.push(row);
+                });
+                const pool = new Map();
+                Ridx.filter((i) => !rawRows[i].actId).forEach((i) => {
+                    const key = contentKey(rawRows[i].type, rawRows[i].name, rawRows[i].duration, rawRows[i].mins);
+                    if (!pool.has(key)) pool.set(key, []);
+                    pool.get(key).push(i);
+                });
+                const unmatched = [];
+                rem.forEach((row) => {
+                    const list = pool.get(contentKey(row.type, row.name, row.duration, row.mins));
+                    if (list && list.length) {
+                        const i = list.shift();
+                        dup++; stats.contentDupes++; dropNew.add(row);
+                        if (row.actId) { backfill.set(i, row.actId); stats.backfilled++; }
+                    } else unmatched.push(row);
+                });
+                const L = [];
+                pool.forEach((list) => list.forEach((i) => L.push(i)));
+                const recon = Ridx.some((i) => /recon/i.test(rawRows[i].comment));
+
                 let action;
-                if (w < n) {
-                    if (w > 0) { dropRaw.add(k); stats.removedFromRaw += w; action = 'replace'; } else { action = 'add'; }
-                } else if (w > n) {
-                    dropNew.add(k); stats.skippedMore += n; action = 'skip-more';
+                if (unmatched.length === 0) {
+                    action = 'skip';
+                } else if (recon) {
+                    action = 'held'; holdRows(k, unmatched, 'recon', Ridx); stats.held += unmatched.length;
+                } else if (L.length === 0) {
+                    action = Ridx.length ? 'add-missing' : 'add';
+                } else if (unmatched.length >= L.length) {
+                    action = 'replace'; L.forEach((i) => dropRawIdx.add(i)); stats.removedFromRaw += L.length;
                 } else {
-                    dropNew.add(k); stats.skippedEqual += n; action = 'skip-equal';
+                    action = 'conflict'; holdRows(k, unmatched, 'conflict', Ridx); stats.held += unmatched.length;
                 }
-                plan.push({ key: k, text: keyToText(k), n, w, action });
+                plan.push({ key: k, text: keyToText(k), n: A.length, w: Ridx.length, dup, add: action === 'held' || action === 'conflict' || action === 'skip' ? 0 : unmatched.length, left: unmatched.length, stale: L.length, action });
             });
 
-            const keptRaw = rawRows.filter((r, i) => !(rawKeys[i] != null && dropRaw.has(rawKeys[i])));
-            const toAdd = rows.filter((r) => !dropNew.has(r.key));
+            const keptRaw = rawRows
+                .map((r, i) => (backfill.has(i) ? { ...r, actId: backfill.get(i) } : r))
+                .filter((r, i) => !dropRawIdx.has(i));
+            const toAdd = rows.filter((r) => !dropNew.has(r));
 
             let suggestedComment = '';
             if (toAdd.length) {
@@ -498,15 +558,22 @@
             }
 
             return {
-                importRows: rows.length, files: perFile, dupes, replaced, plan, stats, keptRaw, toAdd, warn,
+                importRows: rows.length, files: perFile, dupes, replaced, plan, stats, keptRaw, toAdd, held, warn,
                 suggestedComment, rawTotalBefore: rawRowsIn.length, repaired
             };
         }
 
+        // Rows to add = the automatic ones plus any held-back rows the admin chose to include (oldest date first)
+        function finalAdds(res) {
+            const extra = (res.held || []).filter((h) => h.include).map((h) => h.row);
+            return extra.length ? res.toAdd.concat(extra).sort((a, b) => (a.key - b.key) || (a.idx - b.idx)) : res.toAdd;
+        }
+        const suggestComment = (list) => list.length ? 'Data from ' + keyToShort(list[0].key) + ' to ' + keyToShort(list[list.length - 1].key) : '';
+
         // The updated raw data file: existing rows (unchanged), then the new rows at the bottom.
         function buildOutputCsv(result, comment) {
-            const data = result.keptRaw.map((r) => [r.type, r.name, r.date, r.distance, r.duration, r.mins, r.hrs, r.comment]);
-            result.toAdd.forEach((r) => data.push([r.type, r.name, r.dateText, r.distance, r.duration, r.mins, r.hrs, comment]));
+            const data = result.keptRaw.map((r) => [r.type, r.name, r.date, r.distance, r.duration, r.mins, r.hrs, r.comment, r.actId || '']);
+            finalAdds(result).forEach((r) => data.push([r.type, r.name, r.dateText, r.distance, r.duration, r.mins, r.hrs, comment, r.actId || '']));
             return '\uFEFF' + Papa.unparse({ fields: RAW_FIELDS, data }, { newline: '\r\n' });
         }
 
@@ -586,7 +653,10 @@
             return '<ul class="plain">' + shown + (list.length > 10 ? '<li>...and ' + (list.length - 10) + ' more</li>' : '') + '</ul>';
         }
 
-        function renderResult(fileNames) {
+        let lastFileNames = [];
+        function renderResult(fileNames, keepPlace) {
+            lastFileNames = fileNames;
+            const keepY = window.scrollY;
             const status = $('importStatus');
             $('reviewCard').classList.add('hidden');
             $('publishCard').classList.add('hidden');
@@ -617,35 +687,71 @@
             if (result.dupes > 0 && fileNames.length === 1) readHtml += ' ' + fmt(result.dupes) + ' repeated activity row(s) in the file were counted once.';
             status.innerHTML = '<div class="status ok">' + readHtml + '</div>';
 
-            const added = result.toAdd.length;
-            const skipped = result.stats.skippedMore + result.stats.skippedEqual;
+            const adds = finalAdds(result);
+            const added = adds.length;
+            const skipped = result.importRows - added;
             const newTotal = result.keptRaw.length + added;
             const rep = result.replaced;
             const repTotal = rep.Walk + rep.Run + rep['Other Sports'];
 
             let html = '<div class="cards">' +
                 '<div class="mini add"><div class="label">Rows to add</div><div class="value">' + fmt(added) + '</div><div class="sub">of ' + fmt(result.importRows) + ' in the import</div></div>' +
-                '<div class="mini"><div class="label">Skipped</div><div class="value">' + fmt(skipped) + '</div><div class="sub">dates already in the data</div></div>' +
-                '<div class="mini replace"><div class="label">Existing rows replaced</div><div class="value">' + fmt(result.stats.removedFromRaw) + '</div><div class="sub">removed from the current data</div></div>' +
+                '<div class="mini"><div class="label">Skipped</div><div class="value">' + fmt(skipped) + '</div><div class="sub">already in the data' + (result.stats.held ? ' or held back' : '') + '</div></div>' +
+                '<div class="mini replace"><div class="label">Existing rows replaced</div><div class="value">' + fmt(result.stats.removedFromRaw) + '</div><div class="sub">old rows that did not match</div></div>' +
                 '<div class="mini"><div class="label">Rows after update</div><div class="value">' + fmt(newTotal) + '</div><div class="sub">was ' + fmt(result.rawTotalBefore) + '</div></div>' +
                 '</div>';
 
             if (result.stats.removedFromRaw > 0) {
                 html += '<div class="status warn"><strong>' + fmt(result.stats.removedFromRaw) + ' existing row(s) will be replaced.</strong> ' +
-                    'For the dates marked in orange below, the import has more rows than the current data, so the old rows for those dates are deleted and the import rows are used instead.</div>';
+                    'For the dates marked in orange below, some old rows match no activity in the import while the import has new ones, so those old rows are removed and the import rows are used instead.</div>';
             }
 
             html += '<h3>What happens to each date</h3><div class="table-wrap"><table><thead><tr>' +
                 '<th>Date</th><th class="num">In import</th><th class="num">Already in data</th><th>Result</th></tr></thead><tbody>';
             result.plan.forEach((p) => {
                 let cls = 'skip', text;
-                if (p.action === 'add') { cls = 'add'; text = 'Add ' + fmt(p.n) + ' row(s)'; }
-                else if (p.action === 'replace') { cls = 'replace'; text = 'Replace ' + fmt(p.w) + ' existing row(s) with ' + fmt(p.n) + ' from the import'; }
-                else if (p.action === 'skip-more') { text = 'Skip the import: the data already has more (' + fmt(p.w) + ')'; }
-                else { text = 'Skip the import: the data already has the same number'; }
+                if (p.action === 'add') { cls = 'add'; text = 'Add ' + fmt(p.add) + ' row(s)'; }
+                else if (p.action === 'add-missing') { cls = 'add'; text = fmt(p.dup) + ' already in the data; add ' + fmt(p.add) + ' missing row(s)'; }
+                else if (p.action === 'replace') { cls = 'replace'; text = fmt(p.dup) + ' already in the data; replace ' + fmt(p.stale) + ' old row(s) that match nothing in the import with ' + fmt(p.add) + ' from the import'; }
+                else if (p.action === 'held') { cls = 'replace'; text = fmt(p.left) + ' new row(s) held back: this date holds reconciled data. Your decision is needed below'; }
+                else if (p.action === 'conflict') { cls = 'replace'; text = fmt(p.left) + ' new row(s) held back: the data has ' + fmt(p.stale) + ' other row(s) not in the import. Your decision is needed below'; }
+                else { text = 'Skip: all ' + fmt(p.dup) + ' already in the data'; }
                 html += '<tr class="' + cls + '"><td>' + esc(p.text) + '</td><td class="num">' + fmt(p.n) + '</td><td class="num">' + fmt(p.w) + '</td><td>' + text + '</td></tr>';
             });
             html += '</tbody></table></div>';
+
+            if (result.held.length) {
+                const nInc = result.held.filter((h) => h.include).length;
+                html += '<h3>Needs your decision (' + result.held.length + ')</h3>' +
+                    '<div class="status warn"><strong>' + result.held.length + ' imported row(s) were not added automatically.</strong> ' +
+                    'Each one is in the import but not in your current data, and its date is one the page does not change on its own. ' +
+                    'Compare it with what the data already holds for that athlete, then choose <strong>Include</strong> to add it or <strong>Ignore</strong> to leave it out (the default). ' +
+                    nInc + ' included so far. ' +
+                    '<div style="margin-top:.6rem;"><button class="btn secondary" data-heldall="1" type="button">Include all</button> ' +
+                    '<button class="btn secondary" data-heldall="0" type="button">Ignore all</button></div></div>';
+                result.held.forEach((h, i) => {
+                    const r = h.row;
+                    const why = h.reason === 'recon'
+                        ? 'This date holds a reconciled batch (' + fmt(h.reconRows) + ' of its ' + fmt(h.dateRows) + ' existing rows are reconciled), so row counts for it were adjusted by hand and a missing activity may already be counted inside them.'
+                        : 'The data has other rows for this date that are not in the import, so the page cannot tell whether this row is new or a different version of an old one.';
+                    html += '<div class="status ' + (h.include ? 'ok' : 'warn') + '" style="margin-top:.6rem;">' +
+                        '<strong>' + esc(r.name) + ' &mdash; ' + esc(r.type) + ' &mdash; ' + esc(h.dateText) + '</strong>' +
+                        '<table style="margin:.5rem 0;"><tbody>' +
+                        '<tr><td>Duration</td><td>' + esc(r.duration || '-') + ' (' + esc(r.hrs || '0') + ' h)</td></tr>' +
+                        '<tr><td>Distance</td><td>' + esc(r.distance || '-') + '</td></tr>' +
+                        '<tr><td>Activity ID</td><td>' + esc(r.actId || 'none in the file') + '</td></tr>' +
+                        '<tr><td>Import file row</td><td>' + esc(String(r.rowNo)) + '</td></tr>' +
+                        '</tbody></table>' +
+                        '<div class="muted">Why it was held back: ' + esc(why) + '</div>' +
+                        '<div class="muted" style="margin-top:.3rem;">Rows already in the data for ' + esc(r.name) + ' on ' + esc(h.dateText) + ': ' +
+                        (h.sameAthlete.length
+                            ? '<ul class="plain">' + h.sameAthlete.map((x) => '<li>' + esc(x.type) + ', ' + esc(x.duration || '-') +
+                                (x.distance ? ', ' + esc(x.distance) : '') + ' &mdash; ' + esc(x.comment || 'no comment') + '</li>').join('') + '</ul>'
+                            : 'none') + '</div>' +
+                        '<div style="margin-top:.5rem;"><label><input type="radio" name="held' + i + '" value="0"' + (h.include ? '' : ' checked') + '> Ignore</label> &nbsp; ' +
+                        '<label><input type="radio" name="held' + i + '" value="1"' + (h.include ? ' checked' : '') + '> Include</label></div></div>';
+                });
+            }
 
             if (repTotal > 0) {
                 const parts = [];
@@ -674,7 +780,7 @@
             if (added > 0) {
                 html += '<h3>Rows being added' + (added > 50 ? ' (first 50 of ' + fmt(added) + ')' : '') + '</h3><div class="table-wrap"><table><thead><tr>' +
                     '<th>Type</th><th>Name</th><th>Date</th><th class="num">Distance</th><th>Duration</th><th class="num">Hours</th></tr></thead><tbody>';
-                result.toAdd.slice(0, 50).forEach((r) => {
+                adds.slice(0, 50).forEach((r) => {
                     html += '<tr><td>' + esc(r.type) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.dateText) + '</td><td class="num">' +
                         esc(r.distance || '-') + '</td><td>' + esc(r.duration || '-') + '</td><td class="num">' + esc(r.hrs || '-') + '</td></tr>';
                 });
@@ -685,14 +791,28 @@
 
             $('review').innerHTML = html;
             $('reviewCard').classList.remove('hidden');
+            $('review').querySelectorAll('input[type=radio][name^=held]').forEach((el) => {
+                el.addEventListener('change', () => {
+                    result.held[+el.name.slice(4)].include = el.value === '1';
+                    renderResult(lastFileNames, true);
+                });
+            });
+            $('review').querySelectorAll('button[data-heldall]').forEach((el) => {
+                el.addEventListener('click', () => {
+                    result.held.forEach((h) => { h.include = el.dataset.heldall === '1'; });
+                    renderResult(lastFileNames, true);
+                });
+            });
 
             if (added > 0) {
-                $('comment').value = result.suggestedComment;
+                if (!keepPlace || !$('comment').value) $('comment').value = suggestComment(adds);
                 $('uploadLink').href = UPLOAD_URL;
                 $('downloadInfo').textContent = 'Saves as ' + raw.name;
                 $('publishCard').classList.remove('hidden');
             }
-            $('reviewCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            else $('publishCard').classList.add('hidden');
+            if (keepPlace) window.scrollTo(0, keepY);
+            else $('reviewCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         $('downloadBtn').addEventListener('click', () => {
@@ -711,7 +831,7 @@
 
         // For testing
         window.MilesToGoAdmin = {
-            isLinkName, parseDateText, parseDuration, parseRaw, buildPlan, buildOutputCsv };
+            isLinkName, parseDateText, parseDuration, parseRaw, buildPlan, buildOutputCsv, finalAdds };
 
         loadRawFromSite();
     </script>
