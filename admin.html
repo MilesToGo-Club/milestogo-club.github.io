@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>MilesToGo Admin</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #fc5200;
+            --primary-dark: #d64400;
+            --secondary: #00d4ff;
+            --dark: #0a0e27;
+            --dark-elevated: #1a1f3a;
+            --dark-card: #252a45;
+            --text: #ffffff;
+            --text-secondary: #a0a5c0;
+            --danger: #ff3366;
+            --ok: #00e08a;
+            --warn: #ffaa00;
+        }
+
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background:
+                radial-gradient(ellipse at top right, rgba(252, 82, 0, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom left, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                var(--dark);
+            background-attachment: fixed;
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--dark-elevated) 0%, var(--dark-card) 100%);
+            padding: 1.25rem 0;
+            border-bottom: 2px solid rgba(252, 82, 0, 0.3);
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+
+        .header-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .brand { display: flex; align-items: center; gap: 1rem; }
+        .brand img { height: 64px; width: 64px; object-fit: contain; }
+        .brand h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.4rem;
+            letter-spacing: 0.1em;
+            font-weight: 400;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+        }
+        .brand h1 small { font-size: 1.4rem; letter-spacing: 0.15em; opacity: 0.9; }
+
+        a.back { color: var(--text-secondary); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+        a.back:hover { color: var(--primary); }
+
+        main { padding: 2rem 0 4rem; }
+
+        .intro { color: var(--text-secondary); margin-bottom: 1.5rem; max-width: 780px; }
+
+        .card {
+            background: var(--dark-card);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            letter-spacing: 0.05em;
+            font-weight: 400;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .step-no {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: inline-flex; align-items: center; justify-content: center;
+            font-family: 'Work Sans', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .muted { color: var(--text-secondary); font-size: 0.9rem; }
+
+        .status { padding: 0.75rem 1rem; border-radius: 8px; background: var(--dark-elevated); margin: 0.75rem 0; font-size: 0.92rem; }
+        .status.ok { border-left: 4px solid var(--ok); }
+        .status.err { border-left: 4px solid var(--danger); }
+        .status.warn { border-left: 4px solid var(--warn); }
+
+        input[type=file] { color: var(--text-secondary); font-family: inherit; font-size: 0.9rem; }
+        input[type=file]::file-selector-button {
+            padding: 0.6rem 1.1rem;
+            margin-right: 0.9rem;
+            background: var(--dark-elevated);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text);
+            border-radius: 6px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        input[type=file]::file-selector-button:hover { border-color: var(--primary); }
+
+        .text-input {
+            padding: 0.65rem 0.9rem;
+            background: var(--dark-elevated);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.95rem;
+            border-radius: 6px;
+            width: 100%;
+            max-width: 420px;
+        }
+        .text-input:focus { outline: none; border-color: var(--primary); }
+
+        .btn {
+            padding: 0.8rem 1.6rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            color: var(--text);
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            border-radius: 6px;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(252, 82, 0, 0.4); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn.secondary { background: var(--dark-elevated); border: 1px solid rgba(255, 255, 255, 0.2); }
+
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
+        .mini { background: var(--dark-elevated); border-radius: 10px; padding: 1rem 1.1rem; border-top: 3px solid var(--secondary); }
+        .mini.add { border-top-color: var(--ok); }
+        .mini.replace { border-top-color: var(--warn); }
+        .mini .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-secondary); font-weight: 600; }
+        .mini .value { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; line-height: 1.1; }
+        .mini .sub { font-size: 0.78rem; color: var(--text-secondary); }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th { text-align: left; color: var(--text-secondary); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; padding: 0.5rem 0.75rem; }
+        td { padding: 0.55rem 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+        td.num, th.num { text-align: right; }
+        .table-wrap { overflow-x: auto; border-radius: 8px; background: var(--dark-elevated); }
+        tr.add td:last-child { color: var(--ok); }
+        tr.replace td:last-child { color: var(--warn); font-weight: 600; }
+        tr.skip td:last-child { color: var(--text-secondary); }
+
+        h3 { font-size: 1rem; margin: 1.5rem 0 0.6rem; }
+        ul.plain { margin-left: 1.25rem; color: var(--text-secondary); font-size: 0.9rem; }
+        ul.plain li { margin-bottom: 0.25rem; }
+
+        .field { margin: 1.25rem 0; }
+        .field label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.4rem; }
+
+        ol.steps { margin-left: 1.25rem; line-height: 1.9; }
+        code { background: rgba(0, 0, 0, 0.35); padding: 0.1rem 0.45rem; border-radius: 4px; font-size: 0.85rem; }
+
+        .hidden { display: none; }
+        .actions { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; }
+
+        @media (max-width: 640px) {
+            .container { padding: 0 1rem; }
+            .card { padding: 1.25rem; }
+            .brand h1 { font-size: 1.8rem; }
+            .brand img { height: 48px; width: 48px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <div class="brand">
+                <img src="logo.png" alt="MilesToGo logo">
+                <h1>MilesToGo <small>Admin</small></h1>
+            </div>
+            <a class="back" href="index.html">&larr; Back to the leaderboard</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <p class="intro">
+            Add a new batch of activities to the club data. Choose the activity export file and this page cleans it,
+            compares it with the data already on the site, and builds the updated raw data file for you to download.
+            Nothing goes live until you upload that file to GitHub.
+        </p>
+
+        <!-- STEP 1 -->
+        <section class="card">
+            <h2><span class="step-no">1</span> Current club data</h2>
+            <div id="rawStatus" class="status">Loading the current data file...</div>
+            <div id="rawPickerWrap" class="hidden">
+                <p class="muted" style="margin-bottom:0.6rem;">Choose the current raw data CSV from your computer:</p>
+            </div>
+            <input type="file" id="rawFile" accept=".csv,text/csv" class="hidden">
+        </section>
+
+        <!-- STEP 2 -->
+        <section class="card">
+            <h2><span class="step-no">2</span> Activity export to import</h2>
+            <p class="muted" style="margin-bottom:0.9rem;">
+                The CSV with the columns <code>Type</code>, <code>Location</code>, <code>Name</code>, <code>Date</code>,
+                <code>Distance</code>, <code>Duration</code> &mdash; the same file the Excel macro used.
+            </p>
+            <input type="file" id="importFile" accept=".csv,text/csv" disabled>
+            <div id="importStatus"></div>
+        </section>
+
+        <!-- STEP 3 -->
+        <section class="card hidden" id="reviewCard">
+            <h2><span class="step-no">3</span> Review</h2>
+            <div id="review"></div>
+        </section>
+
+        <!-- STEP 4 -->
+        <section class="card hidden" id="publishCard">
+            <h2><span class="step-no">4</span> Download and publish</h2>
+            <div class="field">
+                <label for="comment">Note saved with the new rows (Comment column)</label>
+                <input type="text" id="comment" class="text-input" placeholder="e.g. Data from 11/25 to 11/30">
+                <p class="muted" style="margin-top:0.4rem;">Suggested from the dates being added, in the same style as your earlier batches. Edit or clear it if you like.</p>
+            </div>
+            <div class="actions">
+                <button class="btn" id="downloadBtn">Download updated raw data</button>
+                <span class="muted" id="downloadInfo"></span>
+            </div>
+
+            <h3>Then publish it</h3>
+            <ol class="steps">
+                <li>Open the <a id="uploadLink" href="#" target="_blank" rel="noopener" style="color:var(--secondary);">GitHub upload page</a> (sign in if asked).</li>
+                <li>Drag the downloaded file in. Keep its name exactly the same so it replaces the old one.</li>
+                <li>Click <strong>Commit changes</strong>. The leaderboard shows the new data about a minute later.</li>
+            </ol>
+            <p class="muted" style="margin-top:0.75rem;">GitHub keeps every earlier version of the file, so a bad upload can always be undone.</p>
+        </section>
+
+        <p class="muted" style="text-align:center;margin-top:2rem;">
+            This page can't change the live site by itself and doesn't store anything. Only someone with write access to the GitHub repository can publish.
+        </p>
+    </main>
+
+    <script>
+        // ------------------------------------------------------------------
+        // Settings. Keep DATA_FILES the same as in index.html.
+        // ------------------------------------------------------------------
+        const DATA_FILES = [
+            'MilesToGo_Raw data.csv',
+            'MilesToGo_Raw.data.csv',
+            'MilesToGo_Raw_data.csv',
+            'data.csv'
+        ];
+        const UPLOAD_URL = 'https://github.com/milestogo-club/milestogo-club.github.io/upload/main';
+        const RAW_FIELDS = ['Type of Activity', 'Athlete Name', 'Date', 'Distance', 'Duration',
+                            'Duration (mins)', 'Duration (Hrs)', 'Comment'];
+
+        // ------------------------------------------------------------------
+        // Helpers
+        // ------------------------------------------------------------------
+        const $ = (id) => document.getElementById(id);
+        const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const fmt = (n) => n.toLocaleString('en-US');
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const keyToText = (k) => Math.floor((k % 10000) / 100) + '/' + (k % 100) + '/' + Math.floor(k / 10000);
+        const keyToShort = (k) => Math.floor((k % 10000) / 100) + '/' + (k % 100);
+
+        // A real calendar date from ISO text (2026-02-15 or 2026-02-15T13:02:00.000-05:00,
+        // taken as written with no time-zone shift) or m/d/yyyy text. Anything else is invalid.
+        function parseDateText(v) {
+            const s = String(v == null ? '' : v).trim();
+            if (!s) return null;
+            let y, m, d, mt;
+            if ((mt = /^(\d{4})-(\d{2})-(\d{2})(.*)$/.exec(s))) {
+                if (mt[4] && !/^[T ]/.test(mt[4])) return null;
+                y = +mt[1]; m = +mt[2]; d = +mt[3];
+            } else if ((mt = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(\s.*)?$/.exec(s))) {
+                m = +mt[1]; d = +mt[2]; y = +mt[3];
+            } else {
+                return null;
+            }
+            if (y < 1900 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+            const dt = new Date(y, m - 1, d);
+            if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+            return { key: y * 10000 + m * 100 + d, text: m + '/' + d + '/' + y };
+        }
+
+        // Duration as H:MM:SS (or H:MM). Returns the text and the hours / minutes the raw data stores.
+        function parseDuration(v) {
+            const s = String(v == null ? '' : v).trim();
+            if (!s) return { blank: true };
+            const mt = /^(\d+):(\d{1,2})(?::(\d{1,2})(?:\.\d+)?)?$/.exec(s);
+            if (!mt) return { bad: true };
+            const h = +mt[1], mi = +mt[2], se = +(mt[3] || 0);
+            if (mi > 59 || se > 59) return { bad: true };
+            const total = h * 3600 + mi * 60 + se;
+            // Exact integer maths, rounding halves up the way Excel displays them (0:07:30 = 0.13 h)
+            const hundredths = (num, den) => {
+                const q = Math.floor((num * 2 + den) / (den * 2));
+                return Math.floor(q / 100) + '.' + pad2(q % 100);
+            };
+            return {
+                text: h + ':' + pad2(mi) + ':' + pad2(se),
+                mins: hundredths(total * 100, 60),
+                hrs: hundredths(total * 100, 3600)
+            };
+        }
+
+        const cleanHeader = (h) => String(h).replace(/^\uFEFF/, '').replace(/"/g, '').trim();
+
+        // ------------------------------------------------------------------
+        // Current raw data
+        // ------------------------------------------------------------------
+        function parseRaw(text) {
+            const res = Papa.parse(text, { header: true, skipEmptyLines: 'greedy', transformHeader: cleanHeader });
+            const fields = res.meta.fields || [];
+            const missing = ['Type of Activity', 'Athlete Name', 'Date'].filter((f) => !fields.includes(f));
+            if (missing.length) return { error: 'This does not look like the raw data file. Missing columns: ' + missing.join(', ') + '.' };
+            const rows = res.data.map((r) => ({
+                type: r['Type of Activity'] || '',
+                name: r['Athlete Name'] || '',
+                date: r['Date'] || '',
+                distance: r['Distance'] || '',
+                duration: r['Duration'] || '',
+                mins: r['Duration (mins)'] || '',
+                hrs: r['Duration (Hrs)'] || '',
+                comment: r['Comment'] || ''
+            }));
+            return { rows };
+        }
+
+        // ------------------------------------------------------------------
+        // The macro, step by step: clean the import, reconcile by date, append.
+        // ------------------------------------------------------------------
+        function buildPlan(importText, rawRows) {
+            const res = Papa.parse(importText, { header: true, skipEmptyLines: 'greedy', transformHeader: cleanHeader });
+            const fields = res.meta.fields || [];
+            const find = (...names) => fields.find((f) => names.includes(f.toLowerCase()));
+            const fType = find('type', 'type of activity');
+            const fLoc = find('location');
+            const fName = find('name', 'athlete name', 'athlete');
+            const fDate = find('date');
+            const fDist = find('distance');
+            const fDur = find('duration');
+
+            const missing = [];
+            if (!fType) missing.push('Type');
+            if (!fName) missing.push('Name');
+            if (!fDate) missing.push('Date');
+            if (missing.length) return { error: 'columns', missing, found: fields };
+
+            // Strict dates, as in the macro: every date must be valid before anything is changed.
+            const badImport = [];
+            const warn = { duration: [], distance: [], blank: [] };
+            const replaced = { Walk: 0, Run: 0, 'Other Sports': 0 };
+            const rows = [];
+
+            res.data.forEach((r, i) => {
+                const rowNo = i + 2; // the header is row 1
+                const d = parseDateText(r[fDate]);
+                if (!d) { badImport.push({ rowNo, value: String(r[fDate] || '') }); return; }
+
+                let type = String(r[fType] || '').trim();
+                const location = fLoc ? String(r[fLoc] || '').toLowerCase() : '';
+                const name = String(r[fName] || '').trim();
+
+                // "unknown" types are fixed using the Location text
+                if (type.toLowerCase() === 'unknown') {
+                    if (location.includes('walk')) type = 'Walk';
+                    else if (location.includes('run')) type = 'Run';
+                    else type = 'Other Sports';
+                    replaced[type]++;
+                }
+
+                const distance = fDist ? String(r[fDist] || '').trim() : '';
+                if (distance && isNaN(Number(distance))) warn.distance.push(rowNo);
+
+                const dur = fDur ? parseDuration(r[fDur]) : { blank: true };
+                if (dur.bad) warn.duration.push(rowNo);
+                if (!type || !name) warn.blank.push(rowNo);
+
+                rows.push({
+                    rowNo, key: d.key, dateText: d.text, type, name, distance,
+                    duration: dur.text || '',
+                    mins: dur.mins || (dur.bad ? '0.00' : ''),
+                    hrs: dur.hrs || (dur.bad ? '0.00' : ''),
+                    idx: i
+                });
+            });
+
+            const badRaw = [];
+            const rawKeys = rawRows.map((r, i) => {
+                if (!String(r.date).trim()) return null; // blank dates are skipped, as in the macro
+                const d = parseDateText(r.date);
+                if (!d) { badRaw.push({ rowNo: i + 2, value: r.date }); return null; }
+                return d.key;
+            });
+
+            if (badImport.length) return { error: 'dates', bad: badImport, total: badImport.length };
+            if (badRaw.length) return { error: 'rawdates', bad: badRaw, total: badRaw.length };
+
+            // Sort the import by date, oldest first (stable)
+            rows.sort((a, b) => (a.key - b.key) || (a.idx - b.idx));
+
+            const newCounts = new Map();
+            const rawCounts = new Map();
+            rows.forEach((r) => newCounts.set(r.key, (newCounts.get(r.key) || 0) + 1));
+            rawKeys.forEach((k) => { if (k != null) rawCounts.set(k, (rawCounts.get(k) || 0) + 1); });
+
+            // For each date, oldest first:
+            //   existing data has fewer rows -> drop that date from the existing data (the import replaces it)
+            //   existing data has more or the same number -> drop that date from the import
+            const plan = [];
+            const dropRaw = new Set();
+            const dropNew = new Set();
+            const stats = { removedFromRaw: 0, skippedMore: 0, skippedEqual: 0 };
+            [...newCounts.keys()].sort((a, b) => a - b).forEach((k) => {
+                const n = newCounts.get(k);
+                const w = rawCounts.get(k) || 0;
+                let action;
+                if (w < n) {
+                    if (w > 0) { dropRaw.add(k); stats.removedFromRaw += w; action = 'replace'; } else { action = 'add'; }
+                } else if (w > n) {
+                    dropNew.add(k); stats.skippedMore += n; action = 'skip-more';
+                } else {
+                    dropNew.add(k); stats.skippedEqual += n; action = 'skip-equal';
+                }
+                plan.push({ key: k, text: keyToText(k), n, w, action });
+            });
+
+            const keptRaw = rawRows.filter((r, i) => !(rawKeys[i] != null && dropRaw.has(rawKeys[i])));
+            const toAdd = rows.filter((r) => !dropNew.has(r.key));
+
+            let suggestedComment = '';
+            if (toAdd.length) {
+                suggestedComment = 'Data from ' + keyToShort(toAdd[0].key) + ' to ' + keyToShort(toAdd[toAdd.length - 1].key);
+            }
+
+            return {
+                importRows: rows.length, replaced, plan, stats, keptRaw, toAdd, warn,
+                suggestedComment, rawTotalBefore: rawRows.length
+            };
+        }
+
+        // The updated raw data file: existing rows (unchanged), then the new rows at the bottom.
+        function buildOutputCsv(result, comment) {
+            const data = result.keptRaw.map((r) => [r.type, r.name, r.date, r.distance, r.duration, r.mins, r.hrs, r.comment]);
+            result.toAdd.forEach((r) => data.push([r.type, r.name, r.dateText, r.distance, r.duration, r.mins, r.hrs, comment]));
+            return '\uFEFF' + Papa.unparse({ fields: RAW_FIELDS, data }, { newline: '\r\n' });
+        }
+
+        // ------------------------------------------------------------------
+        // Page
+        // ------------------------------------------------------------------
+        let raw = null;     // { rows, name }
+        let result = null;  // output of buildPlan
+
+        function setRaw(parsed, name, note) {
+            if (parsed.error) {
+                $('rawStatus').className = 'status err';
+                $('rawStatus').textContent = parsed.error;
+                return;
+            }
+            raw = { rows: parsed.rows, name };
+            let last = null;
+            parsed.rows.forEach((r) => { const d = parseDateText(r.date); if (d && (!last || d.key > last.key)) last = d; });
+            $('rawStatus').className = 'status ok';
+            $('rawStatus').innerHTML = '<strong>' + esc(name) + '</strong> &mdash; ' + fmt(parsed.rows.length) +
+                ' rows' + (last ? ', latest date ' + esc(last.text) : '') + (note ? '. ' + esc(note) : '');
+            $('importFile').disabled = false;
+            if ($('importFile').files.length) runImport($('importFile').files[0]);
+        }
+
+        function showRawPicker(msg) {
+            $('rawStatus').className = 'status warn';
+            $('rawStatus').textContent = msg;
+            $('rawPickerWrap').classList.remove('hidden');
+            $('rawFile').classList.remove('hidden');
+        }
+
+        async function loadRawFromSite() {
+            for (const f of DATA_FILES) {
+                try {
+                    const res = await fetch(encodeURI(f), { cache: 'no-cache' });
+                    if (!res.ok) continue;
+                    const text = await res.text();
+                    if (text.trim().startsWith('<')) continue;
+                    const parsed = parseRaw(text);
+                    if (!parsed.error && parsed.rows.length) { setRaw(parsed, f, 'Loaded from the site.'); return; }
+                } catch (e) { /* try the next name */ }
+            }
+            showRawPicker('Could not load the data file from the site (this happens when the page is opened from a local file). Choose the current raw data CSV instead.');
+        }
+
+        $('rawFile').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => setRaw(parseRaw(String(reader.result)), file.name, 'Loaded from your computer.');
+            reader.readAsText(file);
+        });
+
+        $('importFile').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) runImport(file);
+        });
+
+        function runImport(file) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                result = buildPlan(String(reader.result), raw.rows);
+                renderResult(file.name);
+            };
+            reader.readAsText(file);
+        }
+
+        function badList(list) {
+            const shown = list.slice(0, 10).map((b) => '<li>Row ' + b.rowNo + ': ' + (b.value ? '&ldquo;' + esc(b.value) + '&rdquo;' : '(blank)') + '</li>').join('');
+            return '<ul class="plain">' + shown + (list.length > 10 ? '<li>...and ' + (list.length - 10) + ' more</li>' : '') + '</ul>';
+        }
+
+        function renderResult(fileName) {
+            const status = $('importStatus');
+            $('reviewCard').classList.add('hidden');
+            $('publishCard').classList.add('hidden');
+
+            if (result.error === 'columns') {
+                status.innerHTML = '<div class="status err"><strong>That file is missing a required column: ' + esc(result.missing.join(', ')) +
+                    '.</strong><br>Columns found: ' + esc(result.found.join(', ') || '(none)') + '</div>';
+                return;
+            }
+            if (result.error === 'dates') {
+                status.innerHTML = '<div class="status err"><strong>Stopped: ' + result.total + ' row(s) in the import file have a blank or invalid Date.</strong>' +
+                    badList(result.bad) + '<span class="muted">Row 1 is the header row. Fix those rows and choose the file again. Nothing has been changed.</span></div>';
+                return;
+            }
+            if (result.error === 'rawdates') {
+                status.innerHTML = '<div class="status err"><strong>Stopped: ' + result.total + ' row(s) in the current data file have a Date that is not valid.</strong>' +
+                    badList(result.bad) + '<span class="muted">Fix those rows in the data file first.</span></div>';
+                return;
+            }
+
+            status.innerHTML = '<div class="status ok">Read <strong>' + esc(fileName) + '</strong>: ' + fmt(result.importRows) + ' rows.</div>';
+
+            const added = result.toAdd.length;
+            const skipped = result.stats.skippedMore + result.stats.skippedEqual;
+            const newTotal = result.keptRaw.length + added;
+            const rep = result.replaced;
+            const repTotal = rep.Walk + rep.Run + rep['Other Sports'];
+
+            let html = '<div class="cards">' +
+                '<div class="mini add"><div class="label">Rows to add</div><div class="value">' + fmt(added) + '</div><div class="sub">of ' + fmt(result.importRows) + ' in the import</div></div>' +
+                '<div class="mini"><div class="label">Skipped</div><div class="value">' + fmt(skipped) + '</div><div class="sub">dates already in the data</div></div>' +
+                '<div class="mini replace"><div class="label">Existing rows replaced</div><div class="value">' + fmt(result.stats.removedFromRaw) + '</div><div class="sub">removed from the current data</div></div>' +
+                '<div class="mini"><div class="label">Rows after update</div><div class="value">' + fmt(newTotal) + '</div><div class="sub">was ' + fmt(result.rawTotalBefore) + '</div></div>' +
+                '</div>';
+
+            if (result.stats.removedFromRaw > 0) {
+                html += '<div class="status warn"><strong>' + fmt(result.stats.removedFromRaw) + ' existing row(s) will be replaced.</strong> ' +
+                    'For the dates marked in orange below, the import has more rows than the current data, so the old rows for those dates are deleted and the import rows are used instead.</div>';
+            }
+
+            html += '<h3>What happens to each date</h3><div class="table-wrap"><table><thead><tr>' +
+                '<th>Date</th><th class="num">In import</th><th class="num">Already in data</th><th>Result</th></tr></thead><tbody>';
+            result.plan.forEach((p) => {
+                let cls = 'skip', text;
+                if (p.action === 'add') { cls = 'add'; text = 'Add ' + fmt(p.n) + ' row(s)'; }
+                else if (p.action === 'replace') { cls = 'replace'; text = 'Replace ' + fmt(p.w) + ' existing row(s) with ' + fmt(p.n) + ' from the import'; }
+                else if (p.action === 'skip-more') { text = 'Skip the import: the data already has more (' + fmt(p.w) + ')'; }
+                else { text = 'Skip the import: the data already has the same number'; }
+                html += '<tr class="' + cls + '"><td>' + esc(p.text) + '</td><td class="num">' + fmt(p.n) + '</td><td class="num">' + fmt(p.w) + '</td><td>' + text + '</td></tr>';
+            });
+            html += '</tbody></table></div>';
+
+            if (repTotal > 0) {
+                const parts = [];
+                if (rep.Walk) parts.push(rep.Walk + ' to Walk');
+                if (rep.Run) parts.push(rep.Run + ' to Run');
+                if (rep['Other Sports']) parts.push(rep['Other Sports'] + ' to Other Sports');
+                html += '<h3>Cleaning</h3><ul class="plain"><li>' + repTotal + ' &ldquo;unknown&rdquo; activity type(s) fixed from the Location text: ' + parts.join(', ') + '.</li></ul>';
+            }
+
+            const w = result.warn;
+            const warnLines = [];
+            if (w.duration.length) warnLines.push(w.duration.length + ' row(s) have a Duration that is not H:MM:SS, so their time was set to 0 (rows ' + w.duration.slice(0, 8).join(', ') + (w.duration.length > 8 ? ', ...' : '') + ').');
+            if (w.distance.length) warnLines.push(w.distance.length + ' row(s) have a Distance that is not a number (rows ' + w.distance.slice(0, 8).join(', ') + (w.distance.length > 8 ? ', ...' : '') + ').');
+            if (w.blank.length) warnLines.push(w.blank.length + ' row(s) have a blank Type or Name (rows ' + w.blank.slice(0, 8).join(', ') + (w.blank.length > 8 ? ', ...' : '') + ').');
+            if (warnLines.length) {
+                html += '<h3>Check these</h3><div class="status warn"><ul class="plain" style="color:var(--text);">' +
+                    warnLines.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul><span class="muted">Row 1 is the header row of the import file.</span></div>';
+            }
+
+            if (added > 0) {
+                html += '<h3>Rows being added' + (added > 50 ? ' (first 50 of ' + fmt(added) + ')' : '') + '</h3><div class="table-wrap"><table><thead><tr>' +
+                    '<th>Type</th><th>Name</th><th>Date</th><th class="num">Distance</th><th>Duration</th><th class="num">Hours</th></tr></thead><tbody>';
+                result.toAdd.slice(0, 50).forEach((r) => {
+                    html += '<tr><td>' + esc(r.type) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.dateText) + '</td><td class="num">' +
+                        esc(r.distance || '-') + '</td><td>' + esc(r.duration || '-') + '</td><td class="num">' + esc(r.hrs || '-') + '</td></tr>';
+                });
+                html += '</tbody></table></div>';
+            } else {
+                html += '<div class="status warn" style="margin-top:1rem;"><strong>Nothing new to add.</strong> Every date in this file is already covered by the current data.</div>';
+            }
+
+            $('review').innerHTML = html;
+            $('reviewCard').classList.remove('hidden');
+
+            if (added > 0) {
+                $('comment').value = result.suggestedComment;
+                $('uploadLink').href = UPLOAD_URL;
+                $('downloadInfo').textContent = 'Saves as ' + raw.name;
+                $('publishCard').classList.remove('hidden');
+            }
+            $('reviewCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        $('downloadBtn').addEventListener('click', () => {
+            if (!result || result.error || !raw) return;
+            const csv = buildOutputCsv(result, $('comment').value.trim());
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = raw.name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+        });
+
+        // For testing
+        window.MilesToGoAdmin = { parseDateText, parseDuration, parseRaw, buildPlan, buildOutputCsv };
+
+        loadRawFromSite();
+    </script>
+</body>
+</html>
