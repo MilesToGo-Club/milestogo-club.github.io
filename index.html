@@ -652,6 +652,7 @@
             { id: 'miles', label: 'Overall - Miles' },
             { id: 'hours', label: 'Overall - Hours' },
             { id: 'races', label: 'Race Results' },
+            { id: 'awards', label: 'Awards' },
             { id: 'prs', label: 'Club PRs' },
             { id: 'progress', label: "Club's Progress" }
         ];
@@ -857,12 +858,70 @@
                 );
             };
 
+            // ---- yearly awards: podium (top 3) in Runners, Walkers, Other Sports, by gender.
+            // One award per athlete: categories are settled in the order Runners, Walkers,
+            // Other Sports, and anyone who already took an award is skipped further down.
+            const renderAwards = () => {
+                const cats = [
+                    { key: 'Runners', has: (a) => a.runMi > 0 || a.runMin > 0, val: (a) => a.runMi, text: (a) => miText(a.runMi), sub: (a) => hrText(a.runMin) },
+                    { key: 'Walkers', has: (a) => a.walkMi > 0 || a.walkMin > 0, val: (a) => a.walkMi, text: (a) => miText(a.walkMi), sub: (a) => hrText(a.walkMin) },
+                    { key: 'Other Sports', has: (a) => a.othMin > 0, val: (a) => a.othMin, text: (a) => hrText(a.othMin), sub: null }
+                ];
+                const genders = [['M', 'Men'], ['F', 'Women']];
+                const won = new Set();
+                const cards = [];
+                for (const c of cats) {
+                    for (const [g, gl] of genders) {
+                        const ranked = sortBy(byGender(agg.filter(c.has), g), c.val);
+                        const podium = [];
+                        const skipped = [];
+                        for (const a of ranked) {
+                            if (podium.length >= 3) break;
+                            if (won.has(a.name)) { skipped.push(a.name); continue; }
+                            podium.push(a);
+                        }
+                        podium.forEach((a) => won.add(a.name));
+                        cards.push({ title: c.key + ' - ' + gl, c, podium, skipped });
+                    }
+                }
+                const openYear = data.lastDate < new Date(year, 11, 31);
+                return (
+                    <div>
+                        <div className="board-intro">
+                            Podium finishes for {year}: the top 3 men and top 3 women in Runners, Walkers and Other Sports.
+                            Each athlete receives only one award, given in the order Runners, Walkers, then Other Sports. If an athlete has already
+                            won in an earlier category, the next athlete moves up a place.
+                            {openYear && ' Standings are as of ' + data.lastDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + ' and will be final at year end.'}
+                        </div>
+                        <div className="grid-2">
+                            {cards.map(({ title, c, podium, skipped }) => (
+                                <div key={title} className="board-card">
+                                    <h3 className="board-title">{title}</h3>
+                                    {podium.length === 0 && <Empty>No award winners yet.</Empty>}
+                                    {podium.map((a, i) => (
+                                        <div key={a.name} className="board-row">
+                                            <div className={'rank ' + rankClass(i + 1)}>{i + 1}</div>
+                                            <div className="board-name">{a.name}{c.sub && <span className="board-sub">{c.sub(a)}</span>}</div>
+                                            <div className="board-value">{c.text(a)}</div>
+                                        </div>
+                                    ))}
+                                    {skipped.length > 0 && <div className="board-foot">Already awarded in an earlier category: {skipped.join(', ')}</div>}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                );
+            };
+
             const tierOf = (a) => {
                 const tiers = (info && info.tiers) || [];
                 let best = null;
                 for (const t of tiers) if (a.totMi >= t.miles || a.totMin / 60 >= t.hours) best = t;
                 return best;
             };
+
+            // Same prizes as the Consistency Challenge, except 3rd prize has 2 winners
+            const hoursPrizes = (info && info.hoursPrizes) || (cons.rules.prizes || []).map((x) => x.replace(/3rd Prize \(\d+ winners?\)/, '3rd Prize (2 winners)'));
 
             const renderOverall = (byHours) => {
                 const list = sortBy(agg.filter((a) => a.count > 0), byHours ? (a) => a.totMin : (a) => a.totMi);
@@ -876,6 +935,7 @@
                                         <th rowSpan="2">#</th><th rowSpan="2" className="left sticky">Athlete</th>
                                         <th colSpan="2">Walk</th><th colSpan="2">Run</th><th>Other</th><th colSpan="2">Total</th>
                                         {tiers.length > 0 && <th rowSpan="2" className="left">Tier</th>}
+                                        {byHours && tiers.length > 0 && <th rowSpan="2" className="left">Raffle tickets</th>}
                                     </tr>
                                     <tr>
                                         <th>{imperial ? 'Miles' : 'Km'}</th><th>Hours</th>
@@ -899,6 +959,7 @@
                                                 <td className={'strong ' + (byHours ? '' : 'sorted')}>{cv(a.totMi)}</td>
                                                 <td className={'strong ' + (byHours ? 'sorted' : '')}>{fmt(a.totMin / 60, 1)}</td>
                                                 {tiers.length > 0 && <td className="left">{t ? <span className="tier-badge">Tier {t.tier}</span> : <span className="muted">-</span>}</td>}
+                                                {byHours && tiers.length > 0 && <td className="left raffle">{t ? t.prize : ''}</td>}
                                             </tr>
                                         );
                                     })}
@@ -917,6 +978,12 @@
                                         <span>{t.miles} miles or {t.hours} hours</span>
                                     </div>
                                 ))}
+                            </div>
+                        )}
+                        {byHours && (
+                            <div className="board-card" style={{ marginTop: '1.25rem' }}>
+                                <h3 className="board-title">Prizes</h3>
+                                {hoursPrizes.map((x) => <div key={x} className="legend-row"><span>{x}</span></div>)}
                             </div>
                         )}
                     </div>
@@ -1034,13 +1101,14 @@
                             ))}
                         </div>
                     )}
-                    {!info && ['walkers', 'runners', 'other', 'races', 'prs', 'progress'].includes(board) && (
+                    {!info && ['walkers', 'runners', 'other', 'races', 'awards', 'prs', 'progress'].includes(board) && (
                         <div className="board-intro warn">club-info.json could not be loaded, so the Men/Women split, race results and earlier years are missing.</div>
                     )}
                     {board === 'consistency' && renderConsistency()}
                     {board === 'walkers' && renderWalkers()}
                     {board === 'runners' && renderRunners()}
                     {board === 'other' && renderOther()}
+                    {board === 'awards' && renderAwards()}
                     {board === 'miles' && renderOverall(false)}
                     {board === 'hours' && renderOverall(true)}
                     {board === 'races' && renderRaces()}
@@ -1350,6 +1418,7 @@
                                     <button className={'nav-btn ' + (activeView === 'members' ? 'active' : '')} onClick={() => setActiveView('members')}>Members</button>
                                     <button className={'nav-btn ' + (activeView === 'leaderboard' ? 'active' : '')} onClick={() => setActiveView('leaderboard')}>Club Metrics</button>
                                     <button className={'nav-btn ' + (activeView === 'races' ? 'active' : '')} onClick={() => setActiveView('races')}>Races</button>
+                                    <button className={'nav-btn ' + (activeView === 'awards' ? 'active' : '')} onClick={() => setActiveView('awards')}>Awards</button>
                                     <div className="unit-toggle">
                                         <button className={!imperial ? 'active' : ''} onClick={() => setImperial(false)}>Metric</button>
                                         <button className={imperial ? 'active' : ''} onClick={() => setImperial(true)}>Imperial</button>
@@ -1392,6 +1461,7 @@
                             )}
 
                             {activeView === 'races' && <BoardsView data={data} info={info} imperial={imperial} ids={['races']} />}
+                            {activeView === 'awards' && <BoardsView data={data} info={info} imperial={imperial} ids={['awards']} />}
 
                             {activeView === 'leaderboard' && (
                                 <div className="subnav">
