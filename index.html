@@ -1022,7 +1022,7 @@
             return (
                 <div className="section">
                     <div className="section-header">
-                        <h2 className="section-title">Club Boards - {year}</h2>
+                        <h2 className="section-title">Leaderboards - {year}</h2>
                     </div>
                     <div className="subnav">
                         {BOARD_LIST.map((b) => (
@@ -1049,7 +1049,7 @@
             const [status, setStatus] = useState('loading');
             const [data, setData] = useState(null);
             const [info, setInfo] = useState(null);
-            const [activeView, setActiveView] = useState('leaderboard');
+            const [activeView, setActiveView] = useState('boards');
             const [imperial, setImperial] = useState(true);
             const [periodMode, setPeriodMode] = useState('month'); // week | month | all
             const [month, setMonth] = useState('');
@@ -1330,11 +1330,11 @@
                                     <div className="logo">MilesToGo Club</div>
                                 </div>
                                 <nav className="nav">
-                                    <button className={'nav-btn ' + (activeView === 'leaderboard' ? 'active' : '')} onClick={() => setActiveView('leaderboard')}>Leaderboard</button>
+                                    <button className={'nav-btn ' + (activeView === 'boards' ? 'active' : '')} onClick={() => setActiveView('boards')}>Leaderboards</button>
                                     <button className={'nav-btn ' + (activeView === 'activities' ? 'active' : '')} onClick={() => setActiveView('activities')}>Activities</button>
                                     <button className={'nav-btn ' + (activeView === 'members' ? 'active' : '')} onClick={() => setActiveView('members')}>Members</button>
                                     <button className={'nav-btn ' + (activeView === 'monthly' ? 'active' : '')} onClick={() => setActiveView('monthly')}>Monthly</button>
-                                    <button className={'nav-btn ' + (activeView === 'boards' ? 'active' : '')} onClick={() => setActiveView('boards')}>Boards</button>
+                                    <button className={'nav-btn ' + (activeView === 'leaderboard' ? 'active' : '')} onClick={() => setActiveView('leaderboard')}>Club Metrics</button>
                                     <div className="unit-toggle">
                                         <button className={!imperial ? 'active' : ''} onClick={() => setImperial(false)}>Metric</button>
                                         <button className={imperial ? 'active' : ''} onClick={() => setImperial(true)}>Imperial</button>
@@ -1376,7 +1376,7 @@
                             {activeView === 'leaderboard' && (
                                 <div className="section">
                                     <div className="section-header">
-                                        <h2 className="section-title">Leaderboard - {periodLabel()}</h2>
+                                        <h2 className="section-title">Club Metrics - {periodLabel()}</h2>
                                         <button className="btn" onClick={exportToCSV}>Export CSV</button>
                                     </div>
                                     {filterBar}
