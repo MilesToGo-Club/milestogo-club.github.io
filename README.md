@@ -20,23 +20,23 @@ The MilesToGo Club Tracker is the public website of the MilesToGo Club, a commun
 | **Club admin** | Updates the data (about weekly) using the separate Admin page, then publishes it to this repository |
 | **Anyone maintaining the site** | Uses this document to understand how everything fits together |
 
-Related documents: [Admin page guide](docs/ADMIN-PAGE.md) and [Import process](docs/IMPORT-PROCESS.md).
+The Admin page guide and the Import process guide are kept privately with the Admin page (`admin-guide.html`). This page is the public overview.
 
 ---
 
 ## 2. What the site shows
 
-Top-level menu: **Home, Leaderboards, Activities, Members, Club Metrics, Races, Awards.**
+Top-level menu: **Home, Leaderboards, Club Metrics, Members, Activities, Races, Awards.**
 
 | Section | Contents |
 |---|---|
 | **Home** | The default page. A welcome banner with the tagline and two buttons, four club totals for the year (members, miles, hours, activities), and three cards linking to Leaderboards, Club Metrics and Members |
 | **Leaderboards** | Runners (men and women), Walkers, Other Sports, Overall - Miles, Overall - Hours (with raffle tickets and prizes), Consistency Challenge |
-| **Activities** | The activity log |
-| **Members** | The full club roster, with search |
 | **Club Metrics** | Overview, Monthly results, Club PRs, Club's Progress (year over year) |
+| **Members** | The full club roster, with search |
+| **Activities** | The activity log |
 | **Races** | Race results |
-| **Awards** | Yearly podium (top 3 men and top 3 women) in Runners, Walkers and Other Sports, plus the list of raffle-ticket winners |
+| **Awards** | A podium graphic (2nd, 1st with a crown, 3rd) for each category, with the athletes who were moved to an earlier category listed above it |
 
 A **Metric / Imperial** switch converts miles and kilometres. A **Year** drop-down appears on Leaderboards and Awards once the data covers more than one year; the latest year is the default and earlier years are treated as complete.
 
@@ -103,10 +103,10 @@ The script in the `site-design` block does not change any numbers. It only adds 
 | `MilesToGo_Raw data.csv` | **The data.** One row per activity. Replaced on every update |
 | `club-info.json` | Fixed club information: the member list with gender, race results, personal records, progress history for earlier years, raffle tiers, consistency rules and prizes. Edit by hand only when members, races or rules change |
 | `logo.png` | Club logo (header, favicon, browser tab) |
-| `README.md` | This document |
-| `docs/` | Admin page guide and import process |
+| `README.md` | Overview for people browsing the repository on GitHub |
+| `about.html` | The same overview as a web page, opened by the "About this site" link in the site footer |
 
-> `admin.html` is intentionally **not** kept in the public repository. It lives on the admin's computer and shares the site's look, title and tagline ("MilesToGo Club" with an **ADMIN** badge). See the [Admin page guide](docs/ADMIN-PAGE.md).
+> `admin.html` is intentionally **not** kept in the public repository. It lives on the admin's computer and shares the site's look, title and tagline ("MilesToGo Club" with an **ADMIN** badge). The Admin page guide (`admin-guide.html`) is kept with it.
 
 ### The data file
 
@@ -142,7 +142,7 @@ The script in the `site-design` block does not change any numbers. It only adds 
 
 | Task | How |
 |---|---|
-| Publish new data | Prepare the file with the Admin page, then follow [Import process](docs/IMPORT-PROCESS.md) |
+| Publish new data | Prepare the file with the Admin page, then follow the Import process in the admin guide |
 | Update the website itself | Upload the new `index.html` (Add file > Upload files), commit |
 | Change members, races or raffle tiers | Edit `club-info.json` on GitHub (pencil icon) and commit. The file must stay valid JSON |
 | Replace the logo | Upload a new `logo.png` with the same name |
