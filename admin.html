@@ -273,6 +273,8 @@
             'MilesToGo_Raw_data.csv',
             'data.csv'
         ];
+        // When this page is opened from a file on your computer, read the data from the live site
+        const SITE_BASE = location.protocol === 'file:' ? 'https://milestogo-club.github.io/' : '';
         const UPLOAD_URL = 'https://github.com/milestogo-club/milestogo-club.github.io/upload/main';
         const RAW_FIELDS = ['Type of Activity', 'Athlete Name', 'Date', 'Distance', 'Duration',
                             'Duration (mins)', 'Duration (Hrs)', 'Comment', 'Activity ID'];
@@ -609,7 +611,7 @@
         async function loadRawFromSite() {
             for (const f of DATA_FILES) {
                 try {
-                    const res = await fetch(encodeURI(f), { cache: 'no-cache' });
+                    const res = await fetch(SITE_BASE + encodeURI(f), { cache: 'no-cache' });
                     if (!res.ok) continue;
                     const text = await res.text();
                     if (text.trim().startsWith('<')) continue;
@@ -617,7 +619,7 @@
                     if (!parsed.error && parsed.rows.length) { setRaw(parsed, f, 'Loaded from the site.'); return; }
                 } catch (e) { /* try the next name */ }
             }
-            showRawPicker('Could not load the data file from the site (this happens when the page is opened from a local file). Choose the current raw data CSV instead.');
+            showRawPicker('Could not load the data file from the site (you may be offline). Choose the current raw data CSV instead.');
         }
 
         $('rawFile').addEventListener('change', (e) => {

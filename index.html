@@ -916,6 +916,12 @@
                     }
                 }
                 const openYear = isLatest && data.lastDate < new Date(year, 11, 31);
+                // Raffle tickets: Overall - Hours uses the tier (miles OR hours), Consistency uses points
+                const ticketsOf = (text) => { const m = /^(\d+)/.exec(text || ''); return m ? parseInt(m[1], 10) : 0; };
+                const hoursRaffle = sortBy(agg.filter((a) => a.count > 0), (a) => a.totMin)
+                    .map((a) => { const t = tierOf(a); return { a, n: t ? ticketsOf(t.prize) : 0 }; })
+                    .filter((x) => x.n > 0);
+                const consRaffle = cons.rows.map((r) => ({ r, n: ticketsOf(raffleFor(r.points)) })).filter((x) => x.n > 0);
                 return (
                     <div>
                         <div className="board-intro">
@@ -939,6 +945,29 @@
                                     {skipped.length > 0 && <div className="board-foot">Already awarded in an earlier category: {skipped.join(', ')}</div>}
                                 </div>
                             ))}
+                        </div>
+                        <h3 className="board-title" style={{ margin: '1.75rem 0 0.9rem' }}>Raffle tickets{openYear ? ' (if the year ended today)' : ''}</h3>
+                        <div className="grid-2">
+                            <div className="board-card">
+                                <h3 className="board-title">Overall - Hours</h3>
+                                {hoursRaffle.length === 0 && <Empty>No one has reached the first tier yet.</Empty>}
+                                {hoursRaffle.map(({ a, n }) => (
+                                    <div key={a.name} className="board-row">
+                                        <div className="board-name">{a.name}<span className="board-sub">{hrText(a.totMin)} &bull; {miText(a.totMi)}</span></div>
+                                        <div className="board-value">{n} {n === 1 ? 'ticket' : 'tickets'}</div>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="board-card">
+                                <h3 className="board-title">Consistency Challenge</h3>
+                                {consRaffle.length === 0 && <Empty>No one has reached the first level yet.</Empty>}
+                                {consRaffle.map(({ r, n }) => (
+                                    <div key={r.name} className="board-row">
+                                        <div className="board-name">{r.name}<span className="board-sub">{r.points} points</span></div>
+                                        <div className="board-value">{n} {n === 1 ? 'ticket' : 'tickets'}</div>
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                     </div>
                 );
@@ -998,7 +1027,7 @@
                         <div className="board-foot">
                             Total miles = walk + run. Total hours = walk + run + other sports. Swimming counts toward hours only.
                         </div>
-                        {tiers.length > 0 && (
+                        {byHours && tiers.length > 0 && (
                             <div className="board-card" style={{ marginTop: '1.25rem' }}>
                                 <h3 className="board-title">Raffle Tickets</h3>
                                 {tiers.map((t) => (
@@ -1685,7 +1714,6 @@
                             <div className="footer">
                                 Data through {dateText(data.lastDate)} • {data.rows.length.toLocaleString('en-US')} logged activities
                                 • Distances are miles (swimming in yards)
-                                • <a href="admin.html" style={{ color: 'inherit' }}>Admin</a>
                             </div>
                         </div>
                     </main>
