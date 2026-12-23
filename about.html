@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About the MilesToGo Club site</title><link rel="icon" type="image/png" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b2340;--primary:#e4504b;--muted:#6b7192;--line:#ece7e1}
+*{box-sizing:border-box}body{margin:0;font-family:'Inter',system-ui,sans-serif;background:#faf7f4;color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{max-width:980px;margin:0 auto;padding:.75rem 1.25rem;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap}
+.bar img{height:46px;width:46px;object-fit:contain}.t{font-weight:800;font-size:1.25rem;line-height:1.1}.t i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--primary);margin:0 6px 0 6px}
+.t small{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--primary);padding:3px 9px;border-radius:999px;vertical-align:middle;font-weight:700}
+.tag{font-size:.74rem;color:var(--muted);font-weight:500}
+.back{margin-left:auto;background:#f3eee9;color:var(--muted);text-decoration:none;font-weight:600;font-size:.8rem;padding:.45rem .9rem;border-radius:999px}.back:hover{color:var(--primary)}
+main{max-width:980px;margin:1.5rem auto 3rem;padding:0 1.25rem}
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}.tabs a{background:#fff;color:var(--ink);text-decoration:none;font-weight:600;font-size:.85rem;padding:.45rem 1rem;border-radius:999px;box-shadow:0 1px 2px rgba(27,35,64,.08)}.tabs a:hover{color:var(--primary)}
+article{background:#fff;border-radius:20px;padding:2rem 2.2rem;box-shadow:0 1px 2px rgba(27,35,64,.05),0 14px 32px -20px rgba(27,35,64,.25);margin-bottom:1.5rem;overflow-wrap:break-word}
+h1{font-size:1.9rem;letter-spacing:-.02em;font-weight:800;margin:.2rem 0 .6rem}h2{font-size:1.3rem;font-weight:800;letter-spacing:-.01em;margin:2rem 0 .6rem;padding-top:1rem;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;font-weight:700;margin:1.5rem 0 .4rem}a{color:var(--primary)}
+p,li{font-size:.95rem}ul,ol{padding-left:1.4rem}blockquote{margin:1rem 0;padding:.7rem 1rem;background:#fdeeec;border-radius:12px;border-left:4px solid var(--primary)}blockquote p{margin:.2rem 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:1rem 0;display:block;overflow-x:auto}th{background:#f6f2ee;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}th,td{padding:.55rem .75rem;border-bottom:1px solid #f1ece7;vertical-align:top}
+code{background:#f3eee9;padding:.1rem .4rem;border-radius:5px;font-size:.85em}pre{background:#1b2340;color:#f3f5fb;padding:1rem 1.2rem;border-radius:14px;overflow-x:auto;font-size:.8rem;line-height:1.5}pre code{background:none;color:inherit;padding:0}
+hr{border:none;border-top:1px solid var(--line);margin:1.6rem 0}
+@media(max-width:640px){article{padding:1.3rem 1.1rem}h1{font-size:1.5rem}}
+</style></head><body>
+<header><div class="bar"><img src="logo.png" alt="MilesToGo logo"><div><div class="t">MilesToGo Club<i></i></div><div class="tag">&ldquo;Keep Moving. Stay Healthy. Stay Happy.&rdquo;</div></div><a class="back" href="index.html">← Back to the site</a></div></header>
+<main><article><h1 id="milestogo-club-tracker">MilesToGo Club Tracker</h1>
+<p><strong>Keep Moving. Stay Healthy. Stay Happy.</strong></p>
+<p><em>Last updated: December 23, 2026 (Home page, coral and navy redesign).</em></p>
+<p>The MilesToGo Club Tracker is the public website of the MilesToGo Club, a community of members who walk, run, cycle, swim and do other activities together and log them on Strava. The site turns the club's activity log into leaderboards, awards, club statistics and raffle-ticket standings.</p>
+<ul>
+<li><strong>Live site:</strong> https://milestogo-club.github.io</li>
+<li><strong>Repository:</strong> <code>milestogo-club/milestogo-club.github.io</code> on GitHub</li>
+<li><strong>Hosting:</strong> GitHub Pages (free, static)</li>
+</ul>
+<hr />
+<h2 id="1-who-is-this-for">1. Who is this for?</h2>
+<table>
+<thead>
+<tr>
+<th>Audience</th>
+<th>What they do here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Club members</strong></td>
+<td>Look up leaderboards, their own progress, awards, races and the raffle-ticket standings</td>
+</tr>
+<tr>
+<td><strong>Club admin</strong></td>
+<td>Updates the data (about weekly) using the separate Admin page, then publishes it to this repository</td>
+</tr>
+<tr>
+<td><strong>Anyone maintaining the site</strong></td>
+<td>Uses this document to understand how everything fits together</td>
+</tr>
+</tbody>
+</table>
+<p>The Admin page guide and the Import process guide are kept privately with the Admin page (<code>admin-guide.html</code>). This page is the public overview.</p>
+<hr />
+<h2 id="2-what-the-site-shows">2. What the site shows</h2>
+<p>Top-level menu: <strong>Home, Leaderboards, Club Metrics, Members, Activities, Races, Awards.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Home</strong></td>
+<td>The default page. A welcome banner with the tagline and two buttons, four club totals for the year (members, miles, hours, activities), and three cards linking to Leaderboards, Club Metrics and Members</td>
+</tr>
+<tr>
+<td><strong>Leaderboards</strong></td>
+<td>Runners (men and women), Walkers, Other Sports, Overall - Miles, Overall - Hours (with raffle tickets and prizes), Consistency Challenge</td>
+</tr>
+<tr>
+<td><strong>Club Metrics</strong></td>
+<td>Overview, Monthly results, Club PRs, Club's Progress (year over year)</td>
+</tr>
+<tr>
+<td><strong>Members</strong></td>
+<td>The full club roster, with search</td>
+</tr>
+<tr>
+<td><strong>Activities</strong></td>
+<td>The activity log</td>
+</tr>
+<tr>
+<td><strong>Races</strong></td>
+<td>Race results</td>
+</tr>
+<tr>
+<td><strong>Awards</strong></td>
+<td>A podium graphic (2nd, 1st with a crown, 3rd) for each category, with the athletes who were moved to an earlier category listed above it</td>
+</tr>
+</tbody>
+</table>
+<p>A <strong>Metric / Imperial</strong> switch converts miles and kilometres. A <strong>Year</strong> drop-down appears on Leaderboards and Awards once the data covers more than one year; the latest year is the default and earlier years are treated as complete.</p>
+<h3 id="key-rules-built-into-the-boards">Key rules built into the boards</h3>
+<ul>
+<li><strong>Walk</strong> = activity type <code>Walk</code>. <strong>Run</strong> = <code>Run</code>, <code>Trail Run</code>, <code>Virtual Run</code>. <strong>Other sports</strong> are ranked by hours only. <strong>Overall miles</strong> = walk + run.</li>
+<li><strong>Awards:</strong> an athlete receives only one award. Categories are settled in the order Runners, then Walkers, then Other Sports; an athlete who already won moves out of the later list and the next person moves up.</li>
+<li><strong>Raffle tickets (Overall - Hours):</strong> every 300 miles <em>or</em> 100 hours earns one ticket, up to 7 tickets (2,100 miles or 700 hours). An athlete gets the highest tier met by miles or hours.</li>
+<li><strong>Consistency Challenge:</strong> each month earns up to 4 points: 1 point for at least 600 minutes (10 hours) of activity, plus day points for active days (10+ days = 1, 15+ = 2, 20+ = 3). Raffle thresholds are 45, 40 and 35 points. Months marked <code>*</code> contain reconciled (hand-adjusted) data.</li>
+</ul>
+<hr />
+<h2 id="3-how-it-is-built">3. How it is built</h2>
+<h3 id="architecture-in-one-picture">Architecture in one picture</h3>
+<pre><code> Strava Club reports (Chrome extension)
+              |  weekly CSV export
+              v
+   Admin page (admin.html, run on the admin's computer)
+   cleans, de-duplicates and reviews the CSV
+              |  produces &quot;MilesToGo_Raw data.csv&quot;
+              v
+   GitHub repository  (admin uploads the file, &quot;Commit changes&quot;)
+              |  GitHub Pages republishes in about a minute
+              v
+   Website (index.html) reads the CSV in the visitor's browser
+</code></pre>
+<p>There is <strong>no server and no database</strong>. The site is a <em>static website</em>: GitHub serves plain files, and each visitor's browser downloads them and does all the calculations itself.</p>
+<h3 id="technology">Technology</h3>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index.html</code></td>
+<td>The whole website: HTML, CSS and JavaScript in one file</td>
+</tr>
+<tr>
+<td>React 18 (loaded from the unpkg CDN)</td>
+<td>Builds the pages and menus</td>
+</tr>
+<tr>
+<td>Babel standalone (CDN)</td>
+<td>Lets the browser run the React code written inside <code>index.html</code></td>
+</tr>
+<tr>
+<td>PapaParse (cdnjs CDN)</td>
+<td>Reads the CSV data file in the browser</td>
+</tr>
+<tr>
+<td>Google Fonts</td>
+<td>Typefaces: <strong>Inter</strong> for the whole site (Bebas Neue and Work Sans are still loaded as fallbacks). The site still works if fonts fail to load</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3a-look-and-feel">3a. Look and feel</h3>
+<p>The look is deliberately simple and is controlled from one place: a block near the end of <code>index.html</code> marked <code>site-design</code> (a CSS section, then a small script).</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Header</strong></td>
+<td>Sticky, white, translucent bar: logo, <strong>MilesToGo Club</strong> with a small coral dot, the tagline, and pill-shaped menu buttons. On a phone the menu scrolls sideways in one row</td>
+</tr>
+<tr>
+<td><strong>Colors</strong></td>
+<td>Navy <code>#1b2340</code> for text and the active menu button; coral red <code>#e4504b</code> as the one accent (buttons, highlights); warm off-white page background <code>#faf7f4</code> with white cards; secondary text slate <code>#6b7192</code></td>
+</tr>
+<tr>
+<td><strong>Meaning colors</strong></td>
+<td>Green for Walk columns and orange for Run columns on the Overall boards. These are kept so the two stay easy to tell apart. Gold, silver and bronze are used only for medals</td>
+</tr>
+<tr>
+<td><strong>Typeface</strong></td>
+<td>Inter</td>
+</tr>
+<tr>
+<td><strong>Home hero</strong></td>
+<td>Navy gradient banner with a dotted "route" line, the logo on a white disc, and two buttons</td>
+</tr>
+<tr>
+<td><strong>Leaderboard rows</strong></td>
+<td>Rank badges (gold, silver, bronze for the top three) and a thin progress bar showing each athlete's value against the leader</td>
+</tr>
+<tr>
+<td><strong>Awards</strong></td>
+<td>A podium graphic (2nd, 1st with a crown, 3rd) for each category, with the athletes who were moved to an earlier category listed above it</td>
+</tr>
+</tbody>
+</table>
+<p>The script in the <code>site-design</code> block does not change any numbers. It only adds the rank classes, bars, podiums and hero buttons after each page render. To restyle the site (for example, change the accent color), edit the color values at the top of that block, in the <code>:root</code> section. The Admin page uses the same block.</p>
+<h3 id="files-in-the-repository">Files in the repository</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index.html</code></td>
+<td>The website. The last block in the file, <code>site-design</code>, holds the look and feel (see section 3a)</td>
+</tr>
+<tr>
+<td><code>MilesToGo_Raw data.csv</code></td>
+<td><strong>The data.</strong> One row per activity. Replaced on every update</td>
+</tr>
+<tr>
+<td><code>club-info.json</code></td>
+<td>Fixed club information: the member list with gender, race results, personal records, progress history for earlier years, raffle tiers, consistency rules and prizes. Edit by hand only when members, races or rules change</td>
+</tr>
+<tr>
+<td><code>logo.png</code></td>
+<td>Club logo (header, favicon, browser tab)</td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td>Overview for people browsing the repository on GitHub</td>
+</tr>
+<tr>
+<td><code>about.html</code></td>
+<td>The same overview as a web page, opened by the "About this site" link in the site footer</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><code>admin.html</code> is intentionally <strong>not</strong> kept in the public repository. It lives on the admin's computer and shares the site's look, title and tagline ("MilesToGo Club" with an <strong>ADMIN</strong> badge). The Admin page guide (<code>admin-guide.html</code>) is kept with it.</p>
+</blockquote>
+<h3 id="the-data-file">The data file</h3>
+<p><code>MilesToGo_Raw data.csv</code> has these columns:</p>
+<p><code>Type of Activity, Athlete Name, Date, Distance, Duration, Duration (mins), Duration (Hrs), Comment, Activity ID</code></p>
+<ul>
+<li>Dates are <code>m/d/yyyy</code>, durations are <code>H:MM:SS</code>.</li>
+<li><code>Activity ID</code> is the unique Strava activity number (older rows may be blank).</li>
+<li>Rows adjusted by hand carry "Reconciled" in the Comment and <code>DNC</code> in Duration (mins).</li>
+<li>GitHub's web upload turns spaces in file names into dots. The site tries these names in order: <code>MilesToGo_Raw data.csv</code>, <code>MilesToGo_Raw.data.csv</code>, <code>MilesToGo_Raw_data.csv</code>, <code>data.csv</code>.</li>
+</ul>
+<h3 id="how-the-page-loads">How the page loads</h3>
+<ol>
+<li>The browser downloads <code>index.html</code> and the libraries.</li>
+<li>The code fetches the CSV and <code>club-info.json</code>.</li>
+<li>It groups activities by athlete, month and year, and calculates miles, hours, ranks, awards, raffle tickets and consistency points.</li>
+<li>The footer shows <strong>Data through</strong> the latest activity date, so visitors can tell how fresh the numbers are.</li>
+</ol>
+<hr />
+<h2 id="4-how-the-github-repository-works">4. How the GitHub repository works</h2>
+<ul>
+<li><strong>Repository</strong> = a folder of files with a complete history of every change.</li>
+<li><strong>Branch <code>main</code></strong> is the live version. Anything committed to <code>main</code> is published.</li>
+<li><strong>GitHub Pages</strong> (Settings &gt; Pages &gt; Deploy from branch &gt; <code>main</code> / root) copies the repository's files to https://milestogo-club.github.io. A change usually appears within about a minute; use a hard refresh (Ctrl+F5 or Cmd+Shift+R) if you see old data.</li>
+<li><strong>Commit</strong> = one saved set of changes with a message. Uploading a file on github.com and clicking <em>Commit changes</em> makes a commit.</li>
+<li><strong>History and undo:</strong> every earlier version of every file is kept. A bad upload can be undone by opening the file's <em>History</em>, choosing the previous version and restoring it (or uploading the earlier file again).</li>
+<li><strong>Access:</strong> anyone can view a public repository, but only people with write access can change it. The repository belongs to the <code>milestogo-club</code> organization; manage access under the organization's <em>People</em> and the repository's <em>Settings &gt; Collaborators</em>.</li>
+<li><strong>Keep it public.</strong> On a free GitHub plan, making the repository private unpublishes the site. If that happens, switch it back to public and re-enable Pages as above.</li>
+</ul>
+<h3 id="routine-tasks">Routine tasks</h3>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Publish new data</td>
+<td>Prepare the file with the Admin page, then follow the Import process in the admin guide</td>
+</tr>
+<tr>
+<td>Update the website itself</td>
+<td>Upload the new <code>index.html</code> (Add file &gt; Upload files), commit</td>
+</tr>
+<tr>
+<td>Change members, races or raffle tiers</td>
+<td>Edit <code>club-info.json</code> on GitHub (pencil icon) and commit. The file must stay valid JSON</td>
+</tr>
+<tr>
+<td>Replace the logo</td>
+<td>Upload a new <code>logo.png</code> with the same name</td>
+</tr>
+<tr>
+<td>Change the colors or fonts</td>
+<td>Edit the <code>site-design</code> block in <code>index.html</code> (and the same block in <code>admin.html</code>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-security-and-privacy">5. Security and privacy</h2>
+<ul>
+<li>The site contains <strong>no passwords, API keys or logins</strong>.</li>
+<li>The data is public: names and activity totals are visible to anyone with the link. Avoid putting private details (for example children's full names in race results) into <code>club-info.json</code> or the comments.</li>
+<li>Never share GitHub or Strava passwords or tokens with anyone, including AI assistants.</li>
+<li>Strava's terms limit showing one member's Strava data to others through the Strava API, which is why the site is fed from exported files rather than the live API.</li>
+</ul>
+<hr />
+<h2 id="6-troubleshooting">6. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Site shows an error or no data</td>
+<td>The CSV name changed, or the file is missing. Check the file name in the repository</td>
+</tr>
+<tr>
+<td>Old numbers after uploading</td>
+<td>Wait a minute, then hard refresh. Check the commit succeeded under the repository's <em>Actions</em> tab</td>
+</tr>
+<tr>
+<td>Site is offline (404)</td>
+<td>Pages was unpublished (for example the repository was made private). Make it public and re-enable Pages</td>
+</tr>
+<tr>
+<td>A member is missing</td>
+<td>Add them to <code>club-info.json</code>, or check the spelling of their name in the data</td>
+</tr>
+<tr>
+<td>A name shows as <code>/athletes/12345</code></td>
+<td>An import problem; use the latest Admin page, which repairs these rows</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-history">7. History</h2>
+<p>Version history in brief: the site began as a live Strava-connected app (Node server, Railway hosting). When the Strava API stopped being practical, it became a static site fed by the same activity data that the club's Excel workbook used, and the Excel macro was rebuilt as the Admin page.</p>
+<p>In December 2026 the site gained a Home page and a new design (Inter typeface, navy and coral palette, medal badges, podiums), and the Admin page was restyled to match.</p></article></main></body></html>

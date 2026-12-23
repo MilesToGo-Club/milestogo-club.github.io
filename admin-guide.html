@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex"><title>MilesToGo Admin guide</title><link rel="icon" type="image/png" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b2340;--primary:#e4504b;--muted:#6b7192;--line:#ece7e1}
+*{box-sizing:border-box}body{margin:0;font-family:'Inter',system-ui,sans-serif;background:#faf7f4;color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{max-width:980px;margin:0 auto;padding:.75rem 1.25rem;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap}
+.bar img{height:46px;width:46px;object-fit:contain}.t{font-weight:800;font-size:1.25rem;line-height:1.1}.t i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--primary);margin:0 6px 0 6px}
+.t small{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--primary);padding:3px 9px;border-radius:999px;vertical-align:middle;font-weight:700}
+.tag{font-size:.74rem;color:var(--muted);font-weight:500}
+.back{margin-left:auto;background:#f3eee9;color:var(--muted);text-decoration:none;font-weight:600;font-size:.8rem;padding:.45rem .9rem;border-radius:999px}.back:hover{color:var(--primary)}
+main{max-width:980px;margin:1.5rem auto 3rem;padding:0 1.25rem}
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}.tabs a{background:#fff;color:var(--ink);text-decoration:none;font-weight:600;font-size:.85rem;padding:.45rem 1rem;border-radius:999px;box-shadow:0 1px 2px rgba(27,35,64,.08)}.tabs a:hover{color:var(--primary)}
+article{background:#fff;border-radius:20px;padding:2rem 2.2rem;box-shadow:0 1px 2px rgba(27,35,64,.05),0 14px 32px -20px rgba(27,35,64,.25);margin-bottom:1.5rem;overflow-wrap:break-word}
+h1{font-size:1.9rem;letter-spacing:-.02em;font-weight:800;margin:.2rem 0 .6rem}h2{font-size:1.3rem;font-weight:800;letter-spacing:-.01em;margin:2rem 0 .6rem;padding-top:1rem;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;font-weight:700;margin:1.5rem 0 .4rem}a{color:var(--primary)}
+p,li{font-size:.95rem}ul,ol{padding-left:1.4rem}blockquote{margin:1rem 0;padding:.7rem 1rem;background:#fdeeec;border-radius:12px;border-left:4px solid var(--primary)}blockquote p{margin:.2rem 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:1rem 0;display:block;overflow-x:auto}th{background:#f6f2ee;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}th,td{padding:.55rem .75rem;border-bottom:1px solid #f1ece7;vertical-align:top}
+code{background:#f3eee9;padding:.1rem .4rem;border-radius:5px;font-size:.85em}pre{background:#1b2340;color:#f3f5fb;padding:1rem 1.2rem;border-radius:14px;overflow-x:auto;font-size:.8rem;line-height:1.5}pre code{background:none;color:inherit;padding:0}
+hr{border:none;border-top:1px solid var(--line);margin:1.6rem 0}
+@media(max-width:640px){article{padding:1.3rem 1.1rem}h1{font-size:1.5rem}}
+</style></head><body>
+<header><div class="bar"><img src="logo.png" alt="MilesToGo logo"><div><div class="t">MilesToGo Club<i></i><small>Admin</small></div><div class="tag">&ldquo;Keep Moving. Stay Healthy. Stay Happy.&rdquo;</div></div><a class="back" href="admin.html">← Back to the Admin page</a></div></header>
+<main><div class="tabs"><a href="#admin-page">Admin page guide</a><a href="#import-process">Import process</a></div><article id="admin-page"><h1 id="admin-page-guide">Admin Page Guide</h1>
+<p><em>Last updated: December 23, 2026.</em></p>
+<p><code>admin.html</code> is the tool the club admin uses to turn Strava export files into the updated data file for the website. It replaces the old Excel macro (<code>ImportCSVModule.bas</code>).</p>
+<h2 id="1-what-it-does-and-what-it-does-not">1. What it does, and what it does not</h2>
+<p><strong>It does</strong>
+- Reads the current club data and one or more new Strava export CSV files.
+- Cleans the new rows, checks them against the existing data, and shows you what would change.
+- Lets you add single activities by hand.
+- Builds a new <code>MilesToGo_Raw data.csv</code> for you to download.</p>
+<p><strong>It does not</strong>
+- Change the live website. Nothing goes live until you upload the downloaded file to GitHub.
+- Store anything, send data anywhere, or ask for any password.
+- Have a login. It is kept off the public site on purpose, so there is nothing to log in to and nothing for the public to reach.</p>
+<h2 id="2-what-it-looks-like">2. What it looks like</h2>
+<p>The page uses the same design as the website: the header reads <strong>MilesToGo Club</strong> with the small coral dot and a coral <strong>ADMIN</strong> badge, and the tagline "Keep Moving. Stay Healthy. Stay Happy." underneath (as on the tracker), so you can always tell it apart from the public site. The "Back to the leaderboard" link in the corner opens the public site. Steps appear as numbered white cards; status messages have a colored dot (green is OK, amber is a warning, red is an error). The look comes from the <code>site-design</code> block in the file's <code>&lt;head&gt;</code>, the same one used in <code>index.html</code>.</p>
+<h2 id="3-where-it-lives-and-how-to-open-it">3. Where it lives and how to open it</h2>
+<ul>
+<li>Keep <code>admin.html</code> (and a copy of <code>logo.png</code>) in a folder <strong>on your computer</strong>. It is <strong>not</strong> in the public GitHub repository.</li>
+<li>Double-click it to open it in a browser. When opened from a file on your computer, it automatically reads the current data from https://milestogo-club.github.io, so you need an internet connection.</li>
+<li>If you ever want to read the data from somewhere else, the file's <code>SITE_BASE</code> setting controls this.</li>
+<li>If <code>admin.html</code> was previously uploaded to the repository, delete it there.</li>
+</ul>
+<h2 id="4-the-four-steps-on-the-page">4. The four steps on the page</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What you do</th>
+<th>What you see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Current club data</strong></td>
+<td>Nothing, if it loads automatically (otherwise choose the current raw CSV)</td>
+<td>The file name, row count, latest date, and a warning if the data is more than 8 days old</td>
+</tr>
+<tr>
+<td><strong>2. Activity export to import</strong></td>
+<td>Choose one or more Strava export CSV files (hold Ctrl, Shift or Cmd to pick several)</td>
+<td>How many rows were read from each file, and any problems</td>
+</tr>
+<tr>
+<td><strong>Add an activity by hand</strong> <em>(optional)</em></td>
+<td>Choose member, date, activity, duration, distance and optional comment, then <em>Add to the list</em></td>
+<td>A "To be added" list; each entry can be removed</td>
+</tr>
+<tr>
+<td><strong>3. Review</strong></td>
+<td>Read it; decide on any held rows</td>
+<td>Summary tiles, a date-by-date table, the "Needs your decision" section, cleaning notes, and a preview of rows to be added</td>
+</tr>
+<tr>
+<td><strong>4. Download and publish</strong></td>
+<td>Edit the batch note if you wish, click <em>Download updated raw data</em>, then upload to GitHub</td>
+<td>The new CSV, plus the three publishing steps</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-review-screen">The Review screen</h3>
+<ul>
+<li><strong>Summary tiles:</strong> rows to add, rows skipped (already in the data or held), existing rows replaced, and the row count after the update.</li>
+<li><strong>Date coverage message:</strong> green "Dates line up" if the export continues straight from your latest date; orange "Possible missed week: N day(s) missing" if there is a gap; "Nothing newer than your data" if the export has nothing new.</li>
+<li><strong>What happens to each date:</strong> for every date, how many rows are in the import, how many are already in the data, and the result (skip, add, replace or held).</li>
+<li><strong>Needs your decision:</strong> rows the page refuses to decide by itself (see the <a href="#import-process">Import process guide</a>). Each one shows its duration, distance, Activity ID, the row number in your file, why it was held, and what the data already holds for that athlete on that date. Choose <strong>Include</strong> or <strong>Ignore</strong> (Ignore is the default), or use <em>Include all</em> / <em>Ignore all</em>.</li>
+<li><strong>Cleaning:</strong> a list of automatic fixes, such as "unknown" activity types corrected from the Location text.</li>
+<li><strong>Rows being added:</strong> a preview (first 50 rows) of what will be appended.</li>
+</ul>
+<h3 id="adding-an-activity-by-hand">Adding an activity by hand</h3>
+<p>Use this for an activity missing from the export. Fields: Member (from the club roster), Date, Activity type, Duration (hours and minutes), Distance (miles; <strong>yards for swimming</strong>) and Comment. If the comment is empty, the row is saved with <code>Reconciled record - added by admin</code>. The page warns if a similar row already exists. Hand-added rows have no Activity ID and are marked as reconciled, so the leaderboard shows <code>*</code> against that month in the Consistency Challenge and later imports treat that date with extra care. You can use this with or without an import file.</p>
+<h2 id="5-what-the-strava-export-must-contain">5. What the Strava export must contain</h2>
+<p>The Strava Club reports export (Chrome extension "Strava Club reports") has these columns, with a few stray spaces and quotes in the header that the page tolerates:</p>
+<p><code>Athlete, Activity, Type, Location, Name, Date, Distance, Pace, Unit, Duration, Elev, Calo, EstPace, EstSpeed</code></p>
+<p>The page uses <code>Activity</code> (the <code>/activities/ID</code> link, the unique ID), <code>Type</code>, <code>Location</code>, the athlete name, <code>Date</code>, <code>Distance</code> and <code>Duration</code>. The athlete name column is chosen by priority (<code>name</code>, <code>athlete name</code>, <code>athlete</code>), so link values such as <code>/athletes/12345</code> are never saved as names.</p>
+<h2 id="6-technology-and-structure">6. Technology and structure</h2>
+<ul>
+<li>A single file: HTML, CSS and plain JavaScript (no framework), plus the PapaParse library from the cdnjs CDN to read CSVs. Fonts come from Google Fonts (Inter), with safe fallbacks.</li>
+<li>The code is organised as helpers (date and duration parsing), <code>parseRaw</code> (reads the current data), <code>buildPlan</code> (the reconcile logic), <code>finalAdds</code> (combines automatic adds with rows you chose to include), <code>buildOutputCsv</code> (writes the file) and <code>coverageMessage</code> (the date check). The page exposes these on <code>window.MilesToGoAdmin</code> for testing.</li>
+<li>Output encoding matches the existing file: UTF-8 with a byte-order mark, CRLF line endings, same nine columns.</li>
+</ul>
+<h2 id="7-limits-to-know-about">7. Limits to know about</h2>
+<ul>
+<li>The date check uses dates only. It cannot tell that an activity ID is missing if its date falls inside a range you exported; the duplicate check (by Activity ID) handles that.</li>
+<li>An activity logged late on Strava with an older date is only picked up if the export range includes that older date. See the <a href="#late-backdated-activities">Import process</a>.</li>
+<li>The page cannot publish for you. Only someone with write access to the GitHub repository can.</li>
+<li>Because the page has no login, <strong>anyone who has the file can use it</strong>, but they still could not change the live site. Keep the file private anyway.</li>
+</ul>
+<h2 id="8-troubleshooting">8. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Message or symptom</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Could not load the current data file"</td>
+<td>Choose the current raw CSV manually in Step 1</td>
+</tr>
+<tr>
+<td>"This data is N days old"</td>
+<td>Export a recent range from Strava and import it</td>
+</tr>
+<tr>
+<td>"Possible missed week"</td>
+<td>Export a range that starts on or before your latest date, and import again</td>
+</tr>
+<tr>
+<td>A file is rejected or "0 rows read"</td>
+<td>Check it is the Strava Club reports CSV and not edited in a way that removes the header</td>
+</tr>
+<tr>
+<td>Dates look wrong</td>
+<td>Dates must be real calendar dates; invalid ones are reported rather than guessed</td>
+</tr>
+</tbody>
+</table></article><article id="import-process"><h1 id="import-process">Import Process</h1>
+<p><em>Last updated: December 23, 2026. The screens described here are the redesigned Admin page; the logic is unchanged.</em></p>
+<p>How new activity data gets from Strava onto the website, what the Admin page does to it, how you review it, and what to watch for.</p>
+<h2 id="1-the-weekly-routine-about-10-minutes">1. The weekly routine (about 10 minutes)</h2>
+<ol>
+<li><strong>Export from Strava.</strong> In Chrome, use the <em>Strava Club reports</em> extension to export the club's activities for a date range. Start the range <strong>a few days before your last date</strong> so nothing is missed (see section 5). Save the CSV file(s).</li>
+<li><strong>Open the Admin page</strong> (<code>admin.html</code> on your computer; the header reads <em>MilesToGo Club</em> with an <strong>ADMIN</strong> badge). Wait for "Current club data" to load; its status dot turns green when the data is fresh and amber if it is more than 8 days old.</li>
+<li><strong>Choose the export file(s)</strong> in Step 2. You can select several at once.</li>
+<li><strong>Review</strong> (Step 3). Read the summary and date table. Decide on any rows under "Needs your decision".</li>
+<li><strong>Add anything missing by hand</strong>, if you know of an activity the export lacks (optional).</li>
+<li><strong>Download</strong> the updated raw data file (Step 4). Keep its name unchanged.</li>
+<li><strong>Publish.</strong> Open the GitHub upload page (link in Step 4), drag the file in, and click <strong>Commit changes</strong>.</li>
+<li><strong>Check the site</strong> about a minute later: hard refresh and confirm the footer's <em>Data through</em> date is what you expect.</li>
+</ol>
+<p>A Monday-morning reminder is set up to prompt this routine.</p>
+<h2 id="2-how-the-data-is-processed">2. How the data is processed</h2>
+<p>The Admin page works in these stages. Nothing here touches the live site.</p>
+<h3 id="stage-1-read-and-clean">Stage 1: Read and clean</h3>
+<ul>
+<li>Strava's headers are tidied (stray spaces and quotes).</li>
+<li>The athlete name column is chosen by priority, and values that are really profile links (<code>/athletes/123</code>) are rejected.</li>
+<li>Dates must be real calendar dates (ISO <code>2026-02-15</code> or <code>m/d/yyyy</code>); invalid dates are reported, not guessed.</li>
+<li>Durations are converted to <code>H:MM:SS</code>, minutes and hours.</li>
+<li>Activities whose type is "unknown" are fixed from the Location text: contains <em>walk</em> becomes Walk, <em>run</em> becomes Run, anything else becomes Other Sports. The fixes are listed under <strong>Cleaning</strong>.</li>
+<li>Several files are combined and treated as one import.</li>
+</ul>
+<h3 id="stage-2-detect-duplicates-the-heart-of-the-process">Stage 2: Detect duplicates (the heart of the process)</h3>
+<p>The raw data and the import overlap whenever you export a range you have partly imported before. Duplicates are found like this, <strong>per date, oldest first</strong>:</p>
+<ol>
+<li><strong>By Activity ID.</strong> Every Strava activity has a unique ID. An import row whose ID is already in the data is a duplicate and is skipped.</li>
+<li><strong>By content (for old rows without an ID).</strong> Older rows may have no Activity ID. An import row that matches an old row on <em>type + athlete + duration</em> is treated as the same activity, and the ID is filled in on the old row so future imports match by ID.</li>
+<li><strong>What remains</strong> are genuinely new rows for that date (U) compared with old rows that match nothing in the import (L):
+   - No new rows: nothing to do.
+   - The date already contains reconciled (hand-adjusted) rows: <strong>held for your decision</strong>.
+   - No unmatched old rows: <strong>add</strong> the new rows.
+   - New rows are at least as many as unmatched old rows: <strong>replace</strong> (the old unmatched rows are removed and the new ones added).
+   - Fewer new rows than unmatched old rows: <strong>conflict, held for your decision</strong>.</li>
+</ol>
+<h3 id="stage-3-check-date-coverage">Stage 3: Check date coverage</h3>
+<p>The page compares the export's dates with your latest data date and shows one message: <strong>Dates line up</strong> (green), <strong>Possible missed week: N day(s) missing</strong> (orange), or <strong>Nothing newer than your data</strong>. It also warns when your data is more than 8 days old. This check uses dates only; the duplicate check uses Activity IDs.</p>
+<h3 id="stage-4-build-the-output">Stage 4: Build the output</h3>
+<p>Automatic adds, plus any held rows you chose to <strong>Include</strong>, plus hand-added rows, are appended to the existing data (sorted by date) and written as a new CSV: same nine columns, UTF-8 with BOM, CRLF line ends. The batch note you type becomes the Comment on the new rows.</p>
+<h2 id="3-review-mechanisms">3. Review mechanisms</h2>
+<table>
+<thead>
+<tr>
+<th>Safeguard</th>
+<th>What it protects against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nothing is published by the page</td>
+<td>Mistakes going live automatically</td>
+</tr>
+<tr>
+<td>Summary tiles and the date-by-date table</td>
+<td>Surprises: you see exactly how many rows are added, skipped and replaced for every date</td>
+</tr>
+<tr>
+<td>Activity-ID duplicate check</td>
+<td>Double-counting the same activity</td>
+</tr>
+<tr>
+<td>Held rows with <em>Include / Ignore</em> (default Ignore)</td>
+<td>Silent changes on dates the club has hand-adjusted</td>
+</tr>
+<tr>
+<td>Detail for each held row (duration, distance, Activity ID, file row, reason, what the data already holds)</td>
+<td>Uninformed decisions</td>
+</tr>
+<tr>
+<td>Date-coverage message and data-age warning</td>
+<td>Missing a week of data</td>
+</tr>
+<tr>
+<td>Cleaning notes</td>
+<td>Hidden automatic corrections</td>
+</tr>
+<tr>
+<td>Preview of rows being added</td>
+<td>Wrong types, names or numbers</td>
+</tr>
+<tr>
+<td>Hand-added rows flagged "Reconciled" and <code>*</code> on the Consistency board</td>
+<td>Confusion between exported and manual data</td>
+</tr>
+<tr>
+<td>GitHub history</td>
+<td>Anything wrong that slips through: restore the previous file</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-what-to-be-aware-of">4. What to be aware of</h2>
+<ul>
+<li><strong>Keep the file name exactly</strong> <code>MilesToGo_Raw data.csv</code>. GitHub may show it as <code>MilesToGo_Raw.data.csv</code>; the site accepts both, but do not rename it to something else.</li>
+<li><strong>Always import onto the latest data.</strong> The Admin page reads the live data. If you downloaded a file earlier and have not uploaded it yet, upload that first, or start again, so two versions do not overwrite each other.</li>
+<li><strong>Do not edit the downloaded CSV in Excel before uploading</strong> unless you know what you are doing. Excel can change date formats and drop the byte-order mark.</li>
+<li><strong>Held rows need judgement.</strong> Typical case: a date marked "Reconciled Data - end of day" where one imported row is not in the data. Compare the detail shown and choose Include only if it is a real missing activity rather than something already counted inside the reconciled totals.</li>
+<li><strong>Reconciled dates are never edited automatically.</strong> The page only offers to add rows there.</li>
+<li><strong>Consistency points near a threshold</strong> (600 minutes, 10/15/20 days) are sensitive to one missing row. A held row on a reconciled day can move someone across a threshold, so decide carefully.</li>
+<li><strong>Kids' names, private details:</strong> the data and comments are public. Keep them out of the CSV.</li>
+<li><strong>Do not share passwords or tokens</strong> with anyone, and do not paste them into the Admin page; it has no place for them.</li>
+</ul>
+<h2 id="late-backdated-activities">5. Late (backdated) activities</h2>
+<p>Members sometimes upload an activity to Strava days later with an older date (for example, a 11/30 walk added on 12/23).</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The export range covers that date</td>
+<td>It is picked up and added automatically (or held if that date is reconciled)</td>
+</tr>
+<tr>
+<td>The export range only partly covers that date</td>
+<td>Added if its ID is new, or held for your decision if the date is reconciled</td>
+</tr>
+<tr>
+<td>The export range stops before that date</td>
+<td>It is not seen at all</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recommendation:</strong> export each week with a few days of overlap, and once a month export the <strong>last 30 days</strong>. Duplicates are skipped by Activity ID, so overlap costs nothing and catches late additions.</p>
+<h2 id="6-next-steps-after-publishing">6. Next steps after publishing</h2>
+<ol>
+<li>Hard refresh the live site and check <em>Data through</em> in the footer.</li>
+<li>Open Leaderboards and spot-check one or two members against Strava.</li>
+<li>If something looks wrong, open the repository file's <strong>History</strong>, restore the previous version, and rerun the import.</li>
+<li>Keep the downloaded file for a few weeks as your own backup.</li>
+<li>When a new calendar year starts, nothing needs to change: the site shows the latest year by default and a Year drop-down appears automatically.</li>
+<li>Update <code>club-info.json</code> when members join, races happen, or the raffle rules change.</li>
+</ol>
+<h2 id="7-quick-reference">7. Quick reference</h2>
+<table>
+<thead>
+<tr>
+<th>I want to...</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Import a new week</td>
+<td>Steps 1 to 8 in section 1</td>
+</tr>
+<tr>
+<td>Add one missing activity</td>
+<td><em>Add an activity by hand</em>, then download and publish</td>
+</tr>
+<tr>
+<td>Include a held row</td>
+<td>Choose <em>Include</em> in <em>Needs your decision</em> before downloading</td>
+</tr>
+<tr>
+<td>Undo a bad upload</td>
+<td>Repository &gt; file &gt; History &gt; restore previous version</td>
+</tr>
+<tr>
+<td>Check how fresh the data is</td>
+<td>Footer of the site: <em>Data through</em></td>
+</tr>
+</tbody>
+</table></article></main></body></html>
