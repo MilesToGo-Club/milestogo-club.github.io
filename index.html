@@ -483,6 +483,14 @@
         .tbl th.sorted { color: var(--primary); }
         .tbl td.sorted { color: var(--primary); }
         .tbl .left { text-align: left; }
+        .tbl th.grp { text-align: center; font-weight: 800; font-size: 0.8rem; letter-spacing: 0.08em; }
+        .tbl th.grp-walk { background: #d9f2e4; color: #0d6b3f; }
+        .tbl th.grp-run { background: #fde3d0; color: #b34a07; }
+        .tbl th.sub-walk { background: #ebf8f1; color: #0d6b3f; }
+        .tbl th.sub-run { background: #fef0e6; color: #b34a07; }
+        .tbl td.c-walk { background: rgba(26, 160, 98, 0.08); }
+        .tbl td.c-run { background: rgba(252, 82, 0, 0.08); }
+        .tbl tbody tr:hover td.c-walk, .tbl tbody tr:hover td.c-run { background: rgba(252, 82, 0, 0.12); }
         .tbl .strong { font-weight: 700; }
         .tbl tbody tr:hover { background: rgba(252, 82, 0, 0.08); }
         .tbl .sticky { position: sticky; left: 0; background: var(--dark-elevated); z-index: 1; }
@@ -951,8 +959,9 @@
                             <div className="board-card">
                                 <h3 className="board-title">Overall - Hours</h3>
                                 {hoursRaffle.length === 0 && <Empty>No one has reached the first tier yet.</Empty>}
-                                {hoursRaffle.map(({ a, n }) => (
+                                {hoursRaffle.map(({ a, n }, i) => (
                                     <div key={a.name} className="board-row">
+                                        <div className="rank">{i + 1}</div>
                                         <div className="board-name">{a.name}<span className="board-sub">{hrText(a.totMin)} &bull; {miText(a.totMi)}</span></div>
                                         <div className="board-value">{n} {n === 1 ? 'ticket' : 'tickets'}</div>
                                     </div>
@@ -961,8 +970,9 @@
                             <div className="board-card">
                                 <h3 className="board-title">Consistency Challenge</h3>
                                 {consRaffle.length === 0 && <Empty>No one has reached the first level yet.</Empty>}
-                                {consRaffle.map(({ r, n }) => (
+                                {consRaffle.map(({ r, n }, i) => (
                                     <div key={r.name} className="board-row">
+                                        <div className="rank">{i + 1}</div>
                                         <div className="board-name">{r.name}<span className="board-sub">{r.points} points</span></div>
                                         <div className="board-value">{n} {n === 1 ? 'ticket' : 'tickets'}</div>
                                     </div>
@@ -993,12 +1003,12 @@
                                 <thead>
                                     <tr>
                                         <th rowSpan="2">#</th><th rowSpan="2" className="left sticky">Athlete</th>
-                                        <th colSpan="2">Walk</th><th colSpan="2">Run</th><th>Other</th><th colSpan="2">Total</th>
+                                        <th colSpan="2" className="grp grp-walk">&#128694; Walk</th><th colSpan="2" className="grp grp-run">&#127939; Run</th><th>Other</th><th colSpan="2" className="grp">Total</th>
                                         {byHours && tiers.length > 0 && <th rowSpan="2" className="left">Raffle tickets</th>}
                                     </tr>
                                     <tr>
-                                        <th>{imperial ? 'Miles' : 'Km'}</th><th>Hours</th>
-                                        <th>{imperial ? 'Miles' : 'Km'}</th><th>Hours</th>
+                                        <th className="sub-walk">{imperial ? 'Miles' : 'Km'}</th><th className="sub-walk">Hours</th>
+                                        <th className="sub-run">{imperial ? 'Miles' : 'Km'}</th><th className="sub-run">Hours</th>
                                         <th>Hours</th>
                                         <th className={byHours ? '' : 'sorted'}>{imperial ? 'Miles' : 'Km'}</th>
                                         <th className={byHours ? 'sorted' : ''}>Hours</th>
@@ -1012,8 +1022,8 @@
                                             <tr key={a.name}>
                                                 <td><span className={'rank-sm ' + rankClass(i + 1)}>{i + 1}</span></td>
                                                 <td className="left sticky name-cell">{a.name}</td>
-                                                <td>{cv(a.walkMi)}</td><td>{fmt(a.walkMin / 60, 1)}</td>
-                                                <td>{cv(a.runMi)}</td><td>{fmt(a.runMin / 60, 1)}</td>
+                                                <td className="c-walk">{cv(a.walkMi)}</td><td className="c-walk">{fmt(a.walkMin / 60, 1)}</td>
+                                                <td className="c-run">{cv(a.runMi)}</td><td className="c-run">{fmt(a.runMin / 60, 1)}</td>
                                                 <td>{fmt(a.othMin / 60, 1)}</td>
                                                 <td className={'strong ' + (byHours ? '' : 'sorted')}>{cv(a.totMi)}</td>
                                                 <td className={'strong ' + (byHours ? 'sorted' : '')}>{fmt(a.totMin / 60, 1)}</td>
