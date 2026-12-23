@@ -1903,6 +1903,7 @@ h2,.section-title{font-family:'Inter',sans-serif !important;letter-spacing:-.02e
 .pod.p3 .blk{height:62px;background:linear-gradient(180deg,#e2a97b,#c9824a)}
 .pod .crown{font-size:1.4rem;line-height:1}
 .podium-card .board-row{display:none !important}
+.no-bars .board-row::after{display:none !important}
 @media(max-width:720px){.home-stat::before,.home-stat::after{display:none !important}.header-content{flex-wrap:wrap !important}.nav{width:100%;order:3}.home-hero h2,.home-hero h1{font-size:1.7rem !important}.home-stats{padding:0}}
 a.about-link{color:var(--text-secondary);font-weight:600;text-decoration:underline;text-underline-offset:3px}a.about-link:hover{color:var(--primary)}
 </style>
@@ -1918,6 +1919,7 @@ a.about-link{color:var(--text-secondary);font-weight:600;text-decoration:underli
     var k=r.querySelector('.rank');if(k){var n=parseInt(k.textContent,10);k.classList.remove('r1','r2','r3');if(n>=1&&n<=3)k.classList.add('r'+n)}});
    var title=(card.querySelector('.board-title')||{}).textContent||'';
    var onAwards=/Awards/.test((document.querySelector('h2')||{}).textContent||'');
+   card.classList.toggle('no-bars',onAwards);
    if(onAwards&&rows.length===3&&/ - (Men|Women)/.test(title)&&!card.querySelector('.podium')){
     var d=rows.map(function(r){return{n:r.querySelector('.board-name').childNodes[0].textContent,v:r.querySelector('.board-value').textContent}});
     var h='<div class="podium">';[1,0,2].forEach(function(i){h+='<div class="pod p'+(i+1)+'">'+(i==0?'<div class="crown">👑</div>':'')+'<div class="nm">'+d[i].n+'</div><div class="vl">'+d[i].v+'</div><div class="blk">'+(i+1)+'</div></div>'});
