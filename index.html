@@ -1811,6 +1811,7 @@
                             <div className="footer">
                                 Data through {dateText(data.lastDate)} • {data.rows.length.toLocaleString('en-US')} logged activities
                                 • Distances are {imperial ? 'miles (swimming in yards)' : 'kilometers (swimming in meters)'}
+                                {' '}• <a className="about-link" href="https://github.com/milestogo-club/milestogo-club.github.io/blob/main/README.md" target="_blank" rel="noopener noreferrer">About this site</a>
                             </div>
                         </div>
                     </main>
@@ -1856,7 +1857,7 @@ body::after{display:none !important}
 .hero-cta a{cursor:pointer;padding:.75rem 1.4rem;border-radius:999px;font-weight:700;font-size:.88rem}
 .hero-cta .p{background:var(--primary);color:#fff;box-shadow:0 8px 20px -6px rgba(228,80,75,.7)}
 .hero-cta .s{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}
-.home-stats{margin-top:-1.6rem !important;position:relative;z-index:2;padding:0 1.2rem}
+.home-stats{margin-top:1.25rem !important;position:relative;z-index:2;padding:0}
 .home-stat{border:none !important;border-radius:18px !important;box-shadow:0 10px 30px -12px rgba(27,35,64,.25) !important;text-align:left !important;padding:1.1rem 1.3rem !important;position:relative}
 .home-stat .v{font-family:'Inter',sans-serif !important;font-weight:800 !important;font-size:2rem !important;letter-spacing:-.02em;color:var(--ink) !important}
 .home-stat .l{font-size:.7rem !important;color:var(--text-secondary) !important;letter-spacing:.06em}
@@ -1902,7 +1903,8 @@ h2,.section-title{font-family:'Inter',sans-serif !important;letter-spacing:-.02e
 .pod.p3 .blk{height:62px;background:linear-gradient(180deg,#e2a97b,#c9824a)}
 .pod .crown{font-size:1.4rem;line-height:1}
 .podium-card .board-row{display:none !important}
-@media(max-width:720px){.home-stat::before,.home-stat::after{display:none !important}.header-content{flex-wrap:wrap !important}.nav{width:100%;order:3}.home-hero h2,.home-hero h1{font-size:1.7rem !important}.home-stats{padding:0 .5rem}}
+@media(max-width:720px){.home-stat::before,.home-stat::after{display:none !important}.header-content{flex-wrap:wrap !important}.nav{width:100%;order:3}.home-hero h2,.home-hero h1{font-size:1.7rem !important}.home-stats{padding:0}}
+a.about-link{color:var(--text-secondary);font-weight:600;text-decoration:underline;text-underline-offset:3px}a.about-link:hover{color:var(--primary)}
 </style>
 <script>
 /* Adds rank badges, progress bars, the Awards podium and hero buttons after each render. */
