@@ -173,6 +173,9 @@
         ul.plain { margin-left: 1.25rem; color: var(--text-secondary); font-size: 0.9rem; }
         ul.plain li { margin-bottom: 0.25rem; }
 
+        .manual-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; margin-bottom: 0.9rem; }
+        .manual-grid label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.3rem; }
+        @media (max-width: 720px) { .manual-grid { grid-template-columns: 1fr 1fr; } }
         .field { margin: 1.25rem 0; }
         .field label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.4rem; }
 
@@ -230,6 +233,27 @@
             <div id="importStatus"></div>
         </section>
 
+        <!-- MANUAL ENTRY -->
+        <section class="card" id="manualCard">
+            <h2><span class="step-no">+</span> Add an activity by hand <span class="muted" style="font-weight:400;font-size:0.9rem;">(optional)</span></h2>
+            <p class="muted" style="margin-bottom:0.9rem;">For an activity that is missing from the export. It is added to the same updated file as the import, so you can use this with or without an import file.</p>
+            <div class="manual-grid">
+                <div><label for="mMember">Member</label><select id="mMember" class="text-input" disabled></select></div>
+                <div><label for="mDate">Date</label><input type="date" id="mDate" class="text-input"></div>
+                <div><label for="mType">Activity</label><select id="mType" class="text-input" disabled></select></div>
+                <div><label for="mHours">Duration &mdash; hours</label><input type="number" id="mHours" class="text-input" min="0" step="1" placeholder="0"></div>
+                <div><label for="mMins">Duration &mdash; minutes</label><input type="number" id="mMins" class="text-input" min="0" max="59" step="1" placeholder="0"></div>
+                <div><label for="mDist">Distance (miles; yards for swimming)</label><input type="number" id="mDist" class="text-input" min="0" step="0.01" placeholder="0"></div>
+            </div>
+            <div class="field" style="margin-bottom:0.6rem;">
+                <label for="mComment">Comment</label>
+                <input type="text" id="mComment" class="text-input" placeholder="Leave empty to save: Reconciled record - added by admin">
+            </div>
+            <div id="manualMsg"></div>
+            <div class="actions"><button class="btn secondary" id="manualAddBtn" type="button" disabled>Add to the list</button></div>
+            <div id="manualList"></div>
+        </section>
+
         <!-- STEP 3 -->
         <section class="card hidden" id="reviewCard">
             <h2><span class="step-no">3</span> Review</h2>
@@ -239,7 +263,7 @@
         <!-- STEP 4 -->
         <section class="card hidden" id="publishCard">
             <h2><span class="step-no">4</span> Download and publish</h2>
-            <div class="field">
+            <div class="field" id="commentField">
                 <label for="comment">Note saved with the new rows (Comment column)</label>
                 <input type="text" id="comment" class="text-input" placeholder="e.g. Data from 11/25 to 11/30">
                 <p class="muted" style="margin-top:0.4rem;">Suggested from the dates being added, in the same style as your earlier batches. Edit or clear it if you like.</p>
@@ -287,6 +311,10 @@
         const fmt = (n) => n.toLocaleString('en-US');
         const pad2 = (n) => String(n).padStart(2, '0');
         const keyToText = (k) => Math.floor((k % 10000) / 100) + '/' + (k % 100) + '/' + Math.floor(k / 10000);
+        const keyToDate = (k) => Date.UTC(Math.floor(k / 10000), Math.floor((k % 10000) / 100) - 1, k % 100);
+        const dayDiff = (a, b) => Math.round((keyToDate(b) - keyToDate(a)) / 86400000); // b minus a, in days
+        const todayKey = () => { const t = new Date(); return t.getFullYear() * 10000 + (t.getMonth() + 1) * 100 + t.getDate(); };
+        const addDays = (k, n) => { const d = new Date(keyToDate(k) + n * 86400000); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };
         const keyToShort = (k) => Math.floor((k % 10000) / 100) + '/' + (k % 100);
 
         // A real calendar date from ISO text (2026-02-15 or 2026-02-15T13:02:00.000-05:00,
@@ -554,15 +582,43 @@
                 .filter((r, i) => !dropRawIdx.has(i));
             const toAdd = rows.filter((r) => !dropNew.has(r));
 
+            // Does this export line up with what is already in the data? (catches a missed week)
+            const rawKnown = rawKeys.filter((k) => k != null);
+            const coverage = {
+                importMin: rows.length ? Math.min(...rows.map((r) => r.key)) : null,
+                importMax: rows.length ? Math.max(...rows.map((r) => r.key)) : null,
+                rawMax: rawKnown.length ? Math.max(...rawKnown) : null
+            };
+
             let suggestedComment = '';
             if (toAdd.length) {
                 suggestedComment = 'Data from ' + keyToShort(toAdd[0].key) + ' to ' + keyToShort(toAdd[toAdd.length - 1].key);
             }
 
             return {
-                importRows: rows.length, files: perFile, dupes, replaced, plan, stats, keptRaw, toAdd, held, warn,
+                importRows: rows.length, files: perFile, dupes, replaced, plan, stats, keptRaw, toAdd, held, warn, coverage,
                 suggestedComment, rawTotalBefore: rawRowsIn.length, repaired
             };
+        }
+
+        // Plain-language check of the export's dates against the data's latest date
+        function coverageMessage(c, today) {
+            if (!c || c.importMin == null || c.rawMax == null) return null;
+            const t = keyToText;
+            if (c.importMin > c.rawMax && dayDiff(c.rawMax, c.importMin) > 1) {
+                const from = addDays(c.rawMax, 1), to = addDays(c.importMin, -1);
+                const n = dayDiff(from, to) + 1;
+                return { cls: 'warn', text: '<strong>Possible missed week: ' + n + ' day(s) are missing.</strong> Your data ends on ' + t(c.rawMax) +
+                    ', but this export starts on ' + t(c.importMin) + '. Nothing covers ' + t(from) + (n > 1 ? ' to ' + t(to) : '') +
+                    '. Run the Strava Club report for a range that starts on or before ' + t(from) + ', then import again.' };
+            }
+            if (c.importMax <= c.rawMax) {
+                return { cls: 'warn', text: '<strong>Nothing newer than your data.</strong> This export covers ' + t(c.importMin) + ' to ' + t(c.importMax) +
+                    ', and your data already runs through ' + t(c.rawMax) + '. Is this an older file?' };
+            }
+            const late = today != null && dayDiff(c.importMax, today) > 8;
+            return { cls: late ? 'warn' : 'ok', text: '<strong>Dates line up.</strong> This export covers ' + t(c.importMin) + ' to ' + t(c.importMax) +
+                ' and continues your data, which ended ' + t(c.rawMax) + '.' + (late ? ' The newest activity is ' + dayDiff(c.importMax, today) + ' days old, so export a more recent range if you want this week included.' : '') };
         }
 
         // Rows to add = the automatic ones plus any held-back rows the admin chose to include (oldest date first)
@@ -572,10 +628,34 @@
         }
         const suggestComment = (list) => list.length ? 'Data from ' + keyToShort(list[0].key) + ' to ' + keyToShort(list[list.length - 1].key) : '';
 
+        const MANUAL_DEFAULT_COMMENT = 'Reconciled record - added by admin';
+        // Build one raw-data row from the "add by hand" form; returns { row } or { error }
+        function makeManualRow(f) {
+            const name = String(f.name || '').trim();
+            if (!name) return { error: 'Choose a member.' };
+            const d = parseDateText(f.date);
+            if (!d) return { error: 'Choose a valid date.' };
+            const type = String(f.type || '').trim();
+            if (!type) return { error: 'Choose the activity.' };
+            const h = Number(f.hours || 0), m = Number(f.mins || 0);
+            if (isNaN(h) || isNaN(m) || h < 0 || m < 0 || m > 59 || h !== Math.floor(h) || m !== Math.floor(m)) return { error: 'Duration: whole hours, and minutes from 0 to 59.' };
+            if (h === 0 && m === 0) return { error: 'Enter a duration longer than zero.' };
+            const dist = f.dist === '' || f.dist == null ? 0 : Number(f.dist);
+            if (isNaN(dist) || dist < 0) return { error: 'Distance must be zero or more.' };
+            const dur = parseDuration(h + ':' + pad2(m) + ':00');
+            const comment = String(f.comment || '').trim() || MANUAL_DEFAULT_COMMENT;
+            return { row: { type, name, key: d.key, dateText: d.text, distance: String(Math.round(dist * 100) / 100), duration: dur.text, mins: dur.mins, hrs: dur.hrs, comment, actId: '' } };
+        }
+
         // The updated raw data file: existing rows (unchanged), then the new rows at the bottom.
-        function buildOutputCsv(result, comment) {
-            const data = result.keptRaw.map((r) => [r.type, r.name, r.date, r.distance, r.duration, r.mins, r.hrs, r.comment, r.actId || '']);
-            finalAdds(result).forEach((r) => data.push([r.type, r.name, r.dateText, r.distance, r.duration, r.mins, r.hrs, comment, r.actId || '']));
+        // result can be null (no import file): then only the hand-added rows are appended to rawRows.
+        function buildOutputCsv(result, comment, manual, rawRows) {
+            const base = result ? result.keptRaw : (rawRows || []);
+            const data = base.map((r) => [r.type, r.name, r.date, r.distance, r.duration, r.mins, r.hrs, r.comment, r.actId || '']);
+            const adds = (result ? finalAdds(result) : []).map((r) => ({ r, comment }))
+                .concat((manual || []).map((r) => ({ r, comment: r.comment })))
+                .sort((a, b) => (a.r.key - b.r.key));
+            adds.forEach(({ r, comment: c }) => data.push([r.type, r.name, r.dateText, r.distance, r.duration, r.mins, r.hrs, c, r.actId || '']));
             return '\uFEFF' + Papa.unparse({ fields: RAW_FIELDS, data }, { newline: '\r\n' });
         }
 
@@ -584,6 +664,54 @@
         // ------------------------------------------------------------------
         let raw = null;     // { rows, name }
         let result = null;  // output of buildPlan
+
+        let manualRows = [];
+
+        function fillManualForm() {
+            const names = Array.from(new Set(raw.rows.map((r) => r.name).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+            const types = Array.from(new Set(['Walk', 'Run'].concat(raw.rows.map((r) => r.type).filter(Boolean)))).sort((a, b) => a.localeCompare(b));
+            $('mMember').innerHTML = '<option value="">Choose a member...</option>' + names.map((n) => '<option>' + esc(n) + '</option>').join('');
+            $('mType').innerHTML = types.map((t) => '<option' + (t === 'Walk' ? ' selected' : '') + '>' + esc(t) + '</option>').join('');
+            $('mMember').disabled = false; $('mType').disabled = false; $('manualAddBtn').disabled = false;
+        }
+
+        function renderManual() {
+            if (!manualRows.length) { $('manualList').innerHTML = ''; return; }
+            const keys = new Set(raw.rows.map((r) => contentKey(r.type, r.name, r.duration, r.mins) + '|' + r.date));
+            let html = '<h3>To be added (' + manualRows.length + ')</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Member</th><th>Activity</th><th class="num">Distance</th><th>Duration</th><th>Comment</th><th></th></tr></thead><tbody>';
+            manualRows.forEach((r, i) => {
+                const dup = keys.has(contentKey(r.type, r.name, r.duration, r.mins) + '|' + r.dateText);
+                html += '<tr><td>' + esc(r.dateText) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.type) + '</td><td class="num">' + esc(r.distance) + '</td><td>' + esc(r.duration) +
+                    '</td><td>' + esc(r.comment) + (dup ? '<br><strong style="color:var(--danger)">A matching row is already in the data. Remove this one if it is a repeat.</strong>' : '') +
+                    '</td><td><button class="btn secondary" type="button" data-rm="' + i + '">Remove</button></td></tr>';
+            });
+            $('manualList').innerHTML = html + '</tbody></table></div>';
+            $('manualList').querySelectorAll('button[data-rm]').forEach((b) => b.addEventListener('click', () => {
+                manualRows.splice(+b.dataset.rm, 1); renderManual(); refreshPublish();
+            }));
+        }
+
+        // The download card shows when there is anything to add: import rows, hand-added rows, or both
+        function refreshPublish() {
+            const auto = result && !result.error ? finalAdds(result) : [];
+            if (!raw || auto.length + manualRows.length === 0) { $('publishCard').classList.add('hidden'); return; }
+            const noImport = auto.length === 0;
+            $('commentField').classList.toggle('hidden', noImport);
+            if (!noImport && !$('comment').value) $('comment').value = suggestComment(auto);
+            $('uploadLink').href = UPLOAD_URL;
+            $('downloadInfo').textContent = 'Saves as ' + raw.name + ' (' + (auto.length ? fmt(auto.length) + ' imported' : '') +
+                (auto.length && manualRows.length ? ' + ' : '') + (manualRows.length ? fmt(manualRows.length) + ' added by hand' : '') + ')';
+            $('publishCard').classList.remove('hidden');
+        }
+
+        $('manualAddBtn').addEventListener('click', () => {
+            const r = makeManualRow({ name: $('mMember').value, date: $('mDate').value, type: $('mType').value, hours: $('mHours').value, mins: $('mMins').value, dist: $('mDist').value, comment: $('mComment').value });
+            if (r.error) { $('manualMsg').innerHTML = '<div class="status err">' + esc(r.error) + '</div>'; return; }
+            $('manualMsg').innerHTML = '<div class="status ok">Added to the list below: ' + esc(r.row.name) + ', ' + esc(r.row.type) + ', ' + esc(r.row.dateText) + '.</div>';
+            manualRows.push(r.row);
+            ['mHours', 'mMins', 'mDist', 'mComment'].forEach((id) => { $(id).value = ''; });
+            renderManual(); refreshPublish();
+        });
 
         function setRaw(parsed, name, note) {
             if (parsed.error) {
@@ -594,10 +722,13 @@
             raw = { rows: parsed.rows, name };
             let last = null;
             parsed.rows.forEach((r) => { const d = parseDateText(r.date); if (d && (!last || d.key > last.key)) last = d; });
-            $('rawStatus').className = 'status ok';
+            const age = last ? dayDiff(last.key, todayKey()) : 0;
+            $('rawStatus').className = 'status ' + (age > 8 ? 'warn' : 'ok');
             $('rawStatus').innerHTML = '<strong>' + esc(name) + '</strong> &mdash; ' + fmt(parsed.rows.length) +
-                ' rows' + (last ? ', latest date ' + esc(last.text) : '') + (note ? '. ' + esc(note) : '');
+                ' rows' + (last ? ', latest date ' + esc(last.text) : '') + (note ? '. ' + esc(note) : '') +
+                (age > 8 ? '<br><strong>This data is ' + age + ' days old.</strong> Time for an import: run Strava Club reports and choose the file below.' : '');
             $('importFile').disabled = false;
+            fillManualForm(); renderManual();
             if ($('importFile').files.length) runImport(Array.from($('importFile').files));
         }
 
@@ -708,6 +839,8 @@
                     'For the dates marked in orange below, some old rows match no activity in the import while the import has new ones, so those old rows are removed and the import rows are used instead.</div>';
             }
 
+            const cov = coverageMessage(result.coverage, todayKey());
+            if (cov) html += '<div class="status ' + cov.cls + '">' + cov.text + '</div>';
             html += '<h3>What happens to each date</h3><div class="table-wrap"><table><thead><tr>' +
                 '<th>Date</th><th class="num">In import</th><th class="num">Already in data</th><th>Result</th></tr></thead><tbody>';
             result.plan.forEach((p) => {
@@ -806,20 +939,15 @@
                 });
             });
 
-            if (added > 0) {
-                if (!keepPlace || !$('comment').value) $('comment').value = suggestComment(adds);
-                $('uploadLink').href = UPLOAD_URL;
-                $('downloadInfo').textContent = 'Saves as ' + raw.name;
-                $('publishCard').classList.remove('hidden');
-            }
-            else $('publishCard').classList.add('hidden');
+            if (added > 0 && (!keepPlace || !$('comment').value)) $('comment').value = suggestComment(adds);
+            refreshPublish();
             if (keepPlace) window.scrollTo(0, keepY);
             else $('reviewCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         $('downloadBtn').addEventListener('click', () => {
-            if (!result || result.error || !raw) return;
-            const csv = buildOutputCsv(result, $('comment').value.trim());
+            if (!raw || (result && result.error)) return;
+            const csv = buildOutputCsv(result && !result.error ? result : null, $('comment').value.trim(), manualRows, raw.rows);
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -833,7 +961,7 @@
 
         // For testing
         window.MilesToGoAdmin = {
-            isLinkName, parseDateText, parseDuration, parseRaw, buildPlan, buildOutputCsv, finalAdds };
+            isLinkName, parseDateText, parseDuration, parseRaw, buildPlan, buildOutputCsv, finalAdds, coverageMessage, makeManualRow };
 
         loadRawFromSite();
     </script>

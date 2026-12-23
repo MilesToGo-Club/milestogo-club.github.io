@@ -533,7 +533,11 @@
             .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
             .subnav .filter-btn { padding: 0.5rem 0.8rem; font-size: 0.78rem; }
         }
-    </style>
+    
+        /* faint club logo watermark behind every page; clicks pass through it */
+        body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+            background: url("logo.png") center 56% / min(70vw, 520px) no-repeat; opacity: 0.07; }
+</style>
 </head>
 <body>
     <div id="root"></div>
@@ -1547,7 +1551,7 @@
                                     <p>We are a community that keeps each other moving: walking, running, cycling, swimming and more. Every activity counts, and every member is part of the team. This site tracks our progress through the year.</p>
                                     <ul>
                                         <li><strong>Leaderboards:</strong> see how we stack up in Runners, Walkers, Other Sports, Overall Miles and Overall Hours, plus the monthly Consistency Challenge.</li>
-                                        <li><strong>Raffle tickets:</strong> reach 300, 600, 900 or 1,200 miles (or 100, 200, 300 or 400 hours) to earn 1 to 4 tickets. Stay consistent month after month for more.</li>
+                                        <li><strong>Raffle tickets:</strong> every 300 miles (or 100 hours) earns another ticket, up to 7 tickets at 2,100 miles (or 700 hours). Stay consistent month after month for more.</li>
                                         <li><strong>Awards:</strong> the top three men and top three women in Runners, Walkers and Other Sports are recognized at year end.</li>
                                     </ul>
                                     <p className="welcome-foot">The numbers are updated regularly from the club's activity logs, so check back often. Keep moving!</p>
