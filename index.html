@@ -1893,15 +1893,21 @@ body::after{display:none !important}
 h2,.section-title{font-family:'Inter',sans-serif !important;letter-spacing:-.02em !important;font-weight:800 !important}
 .board-intro{border-left:none !important;background:#fff !important;border-radius:14px !important;box-shadow:0 1px 2px rgba(27,35,64,.05)}
 /* podium */
-.podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;align-items:end;padding:.4rem 0 .2rem;min-height:210px}
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;align-items:end;padding:.4rem 0 0;margin-top:auto}
+.grid-2:has(.podium-card){align-items:stretch}
+.podium-card{display:flex;flex-direction:column;height:100%}
+.podium-card .podium{order:1}
+.podium-card .board-foot{order:2;margin-top:.4rem;min-height:var(--note-h,0)}
+.podium-card:not(:has(.board-foot))::after{content:'';display:block;order:2;height:calc(var(--note-h,0px) + .4rem)}
 .pod{text-align:center;display:flex;flex-direction:column;justify-content:flex-end}
-.pod .nm{font-weight:700;font-size:.82rem;line-height:1.2;margin-bottom:.15rem;padding:0 2px;overflow-wrap:break-word}
-.pod .vl{font-size:.74rem;color:var(--text-secondary);margin-bottom:.45rem}
+.pod .nm{font-weight:700;font-size:.82rem;line-height:1.2;margin-bottom:.15rem;padding:0 2px;overflow-wrap:break-word;min-height:2.45em;display:flex;align-items:flex-end;justify-content:center}
+.pod.p1 .nm{min-height:0}
+.pod .vl{font-size:.74rem;color:var(--text-secondary);margin-bottom:.45rem;min-height:1.1em}
 .pod .blk{border-radius:14px 14px 0 0;display:grid;place-items:start center;padding-top:.5rem;font-size:1.6rem;font-weight:800;color:#fff}
 .pod.p1 .blk{height:112px;background:linear-gradient(180deg,#f2c653,#e0a82e)}
 .pod.p2 .blk{height:82px;background:linear-gradient(180deg,#c7cfdf,#9aa3b8)}
 .pod.p3 .blk{height:62px;background:linear-gradient(180deg,#e2a97b,#c9824a)}
-.pod .crown{font-size:1.4rem;line-height:1}
+.pod .crown{font-size:1.3rem;line-height:1;height:1.7rem;display:flex;align-items:flex-end;justify-content:center;margin-bottom:.1rem}
 .podium-card .board-row{display:none !important}
 .no-bars .board-row::after{display:none !important}
 @media(max-width:720px){.home-stat::before,.home-stat::after{display:none !important}.header-content{flex-wrap:wrap !important}.nav{width:100%;order:3}.home-hero h2,.home-hero h1{font-size:1.7rem !important}.home-stats{padding:0}}
@@ -1922,7 +1928,7 @@ a.about-link{color:var(--text-secondary);font-weight:600;text-decoration:underli
    card.classList.toggle('no-bars',onAwards);
    if(onAwards&&rows.length===3&&/ - (Men|Women)/.test(title)&&!card.querySelector('.podium')){
     var d=rows.map(function(r){return{n:r.querySelector('.board-name').childNodes[0].textContent,v:r.querySelector('.board-value').textContent}});
-    var h='<div class="podium">';[1,0,2].forEach(function(i){h+='<div class="pod p'+(i+1)+'">'+(i==0?'<div class="crown">👑</div>':'')+'<div class="nm">'+d[i].n+'</div><div class="vl">'+d[i].v+'</div><div class="blk">'+(i+1)+'</div></div>'});
+    var h='<div class="podium">';[1,0,2].forEach(function(i){h+='<div class="pod p'+(i+1)+'">'+(i==0?'<div class="crown">👑</div>':'<div class="crown"></div>')+'<div class="nm">'+d[i].n+'</div><div class="vl">'+d[i].v+'</div><div class="blk">'+(i+1)+'</div></div>'});
     card.classList.add('podium-card');card.insertAdjacentHTML('beforeend',h+'</div>');
    }
   });
@@ -1931,7 +1937,16 @@ a.about-link{color:var(--text-secondary);font-weight:600;text-decoration:underli
    hero.insertAdjacentHTML('beforeend','<div class="hero-cta"><a class="p" data-go="Leaderboards">See the leaderboards</a><a class="s" data-go="Members">Meet the members</a></div>');
    hero.querySelectorAll('[data-go]').forEach(function(a){a.onclick=function(){var t=a.dataset.go;[].slice.call(document.querySelectorAll('.nav-btn')).filter(function(b){return b.textContent.trim().toLowerCase()==t.toLowerCase()})[0].click()}})}
  }
- new MutationObserver(function(){clearTimeout(window.__d);window.__d=setTimeout(decorate,30)}).observe(document.body,{childList:true,subtree:true});
+ /* Keeps the two podium cards in a row the same height: the note under each podium gets the same space. */
+ function equalize(){
+  var cards=[].slice.call(document.querySelectorAll('.podium-card'));if(!cards.length)return;
+  cards.forEach(function(c){c.style.setProperty('--note-h','0px')});
+  var rows={};cards.forEach(function(c){var k=Math.round(c.getBoundingClientRect().top+window.scrollY);(rows[k]=rows[k]||[]).push(c)});
+  Object.keys(rows).forEach(function(k){var m=0;rows[k].forEach(function(c){var n=c.querySelector('.board-foot');if(n)m=Math.max(m,n.offsetHeight)});rows[k].forEach(function(c){c.style.setProperty('--note-h',m+'px')})});
+ }
+ window.addEventListener('resize',function(){clearTimeout(window.__e);window.__e=setTimeout(equalize,80)});
+ window.addEventListener('load',function(){setTimeout(equalize,200)});
+ new MutationObserver(function(){clearTimeout(window.__d);window.__d=setTimeout(function(){decorate();equalize();setTimeout(equalize,300)},30)}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 
