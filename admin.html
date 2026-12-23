@@ -7,7 +7,7 @@
     <title>MilesToGo Admin</title>
     <link rel="icon" type="image/png" href="logo.png">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -192,13 +192,56 @@
             .brand img { height: 48px; width: 48px; }
         }
     </style>
+<style id="site-design">
+/* Same design layer as the tracker page. */
+:root{--primary:#e4504b;--primary-dark:#c23a36;--secondary:#1b2a5a;--dark:#faf7f4;--dark-elevated:#fff;--dark-card:#fff;--text:#1b2340;--text-secondary:#6b7192;--ink:#1b2340;--line:#ece7e1;--soft:#fdeeec;--ok:#12805c;--warn:#b7791f}
+body{font-family:'Inter',system-ui,sans-serif !important;background:#faf7f4 !important;-webkit-font-smoothing:antialiased}
+.header{position:sticky;top:0;z-index:50;padding:.8rem 0 !important;background:rgba(255,255,255,.88) !important;backdrop-filter:blur(14px);border-bottom:1px solid var(--line) !important}
+.brand img{height:46px !important;width:46px !important}
+.brand h1{font-family:'Inter',sans-serif !important;font-weight:800 !important;font-size:1.3rem !important;letter-spacing:0 !important;text-transform:none !important;background:none !important;-webkit-text-fill-color:var(--ink) !important;color:var(--ink)}
+.brand h1 small{font-size:.7rem !important;letter-spacing:.08em !important;text-transform:uppercase;-webkit-text-fill-color:#fff !important;background:var(--primary);padding:3px 9px;border-radius:999px;margin-left:6px;vertical-align:middle;font-weight:700}
+.brand-text h1{line-height:1.1}
+.tagline{font-size:.74rem;font-weight:500;letter-spacing:.02em;color:var(--text-secondary);margin-top:2px}
+.brand-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--primary);margin-left:6px;vertical-align:baseline}
+a.back{background:#f3eee9;padding:.45rem .9rem;border-radius:999px;font-size:.8rem !important}
+.intro{background:#fff;border-radius:16px;padding:1rem 1.2rem;box-shadow:0 1px 2px rgba(27,35,64,.05);color:var(--text-secondary)}
+.card{border:none !important;border-radius:20px !important;background:#fff !important;box-shadow:0 1px 2px rgba(27,35,64,.05),0 14px 32px -20px rgba(27,35,64,.25) !important}
+.card h2{font-family:'Inter',sans-serif !important;font-weight:800 !important;font-size:1.15rem !important;letter-spacing:-.01em !important}
+.step-no{background:var(--ink) !important;color:#fff;width:30px !important;height:30px !important;font-size:.85rem !important}
+#manualCard .step-no{background:var(--primary) !important}
+.status{background:#f7f3ef !important;border-radius:12px !important;border-left:none !important;position:relative;padding-left:2.6rem !important}
+.status:has(table)::before{display:none}.status:has(table){padding-left:1rem !important}
+.status .status::before{display:none}.status .status{padding-left:1rem !important}
+.status::before{content:'';position:absolute;left:1rem;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#b6bdd1}
+.status.ok::before{background:var(--ok);box-shadow:0 0 0 4px rgba(18,128,92,.15)}.status.err::before{background:#d6204f;box-shadow:0 0 0 4px rgba(214,32,79,.15)}.status.warn::before{background:#e0a82e;box-shadow:0 0 0 4px rgba(224,168,46,.2)}
+.status.warn{background:#fff8e8 !important}.status.err{background:#fdecef !important}.status.ok{background:#eaf7f1 !important}
+input[type=file]{padding:1.1rem;border:2px dashed #dcd5cd;border-radius:16px;width:100%;background:#fcfaf8}
+input[type=file]::file-selector-button{background:var(--ink) !important;color:#fff !important;border:none !important;border-radius:999px !important;padding:.55rem 1.2rem !important}
+.text-input{border:1px solid #e3ddd6 !important;border-radius:12px !important;background:#fcfaf8 !important;padding:.7rem .95rem !important}
+.text-input:focus{border-color:var(--primary) !important;box-shadow:0 0 0 4px rgba(228,80,75,.12)}
+.btn{border-radius:999px !important;background:var(--primary) !important;box-shadow:0 8px 20px -8px rgba(228,80,75,.7);font-family:'Inter',sans-serif !important;text-transform:none !important;letter-spacing:0 !important;font-size:.9rem !important}
+.btn.secondary{background:#f3eee9 !important;color:var(--ink) !important;border:none !important;box-shadow:none !important}
+.mini{border-top:none !important;border-radius:16px !important;box-shadow:0 1px 2px rgba(27,35,64,.06),0 10px 24px -16px rgba(27,35,64,.3);position:relative;overflow:hidden}
+.mini::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:#9aa3b8}
+.mini.add::before{background:var(--ok)}.mini.replace::before{background:#e0a82e}
+.mini .value{font-family:'Inter',sans-serif !important;font-weight:800;font-size:2rem !important;letter-spacing:-.02em}
+.table-wrap{border-radius:14px !important;border:1px solid var(--line)}
+th{background:#f6f2ee !important}
+td{border-top:1px solid #f1ece7 !important}
+h3{font-weight:800;letter-spacing:-.01em}
+code{background:#f3eee9 !important;color:var(--ink)}
+@media(max-width:640px){.brand h1{font-size:1.05rem !important}}
+</style>
 </head>
 <body>
     <header class="header">
         <div class="container header-content">
             <div class="brand">
                 <img src="logo.png" alt="MilesToGo logo">
-                <h1>MilesToGo <small>Admin</small></h1>
+                <div class="brand-text">
+                    <h1>MilesToGo Club<span class="brand-dot"></span><small>Admin</small></h1>
+                    <div class="tagline">&ldquo;Keep Moving. Stay Healthy. Stay Happy.&rdquo;</div>
+                </div>
             </div>
             <a class="back" href="index.html">&larr; Back to the leaderboard</a>
         </div>
