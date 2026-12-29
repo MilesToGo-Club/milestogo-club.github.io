@@ -1,6 +1,6 @@
 # Admin Page Guide
 
-*Last updated: December 23, 2026.*
+*Last updated: December 29, 2026.*
 
 `admin.html` is the tool the club admin uses to turn Strava export files into the updated data file for the website. It replaces the old Excel macro (`ImportCSVModule.bas`).
 
@@ -36,6 +36,7 @@ The page uses the same design as the website: the header reads **MilesToGo Club*
 | **2. Activity export to import** | Choose one or more Strava export CSV files (hold Ctrl, Shift or Cmd to pick several) | How many rows were read from each file, and any problems |
 | **Add an activity by hand** *(optional)* | Choose member, date, activity, duration, distance and optional comment, then *Add to the list* | A "To be added" list; each entry can be removed |
 | **3. Review** | Read it; decide on any held rows | Summary tiles, a date-by-date table, the "Needs your decision" section, cleaning notes, and a preview of rows to be added |
+| **New members** *(appears only when needed)* | Choose Man or Woman for each athlete the site doesn't know yet, then download the updated `club-info.json` | A table of the new names with a drop-down for each |
 | **4. Download and publish** | Edit the batch note if you wish, click *Download updated raw data*, then upload to GitHub | The new CSV, plus the three publishing steps |
 
 ### The Review screen
@@ -46,6 +47,17 @@ The page uses the same design as the website: the header reads **MilesToGo Club*
 - **Needs your decision:** rows the page refuses to decide by itself (see the [Import process](IMPORT-PROCESS.md)). Each one shows its duration, distance, Activity ID, the row number in your file, why it was held, and what the data already holds for that athlete on that date. Choose **Include** or **Ignore** (Ignore is the default), or use *Include all* / *Ignore all*.
 - **Cleaning:** a list of automatic fixes, such as "unknown" activity types corrected from the Location text.
 - **Rows being added:** a preview (first 50 rows) of what will be appended.
+
+### New members and the Men/Women lists
+
+Strava's export has no gender, so the site keeps a list of members with M or F in `club-info.json`. When the rows you are about to add include someone who is not in that list, a **New members** card appears between Review and Download:
+
+1. The page lists each new athlete and how many rows they have in this update. Names are compared ignoring capital letters and extra spaces, so a different spelling of an existing member is **not** flagged.
+2. Choose **Man** or **Woman** for each one.
+3. Click **Download updated club-info.json**. Only the member list changes: each new name is inserted in alphabetical order and the rest of the file is untouched.
+4. Upload it to GitHub next to the data file, keeping the name `club-info.json` so it replaces the old one.
+
+If you skip this, the new member still appears on Overall, Activities, Members and the Consistency Challenge, but not on Runners, Walkers or the Awards podiums. The page reads the current `club-info.json` from the site; if it can't (for example, offline), it asks you to choose your copy of the file.
 
 ### Adding an activity by hand
 

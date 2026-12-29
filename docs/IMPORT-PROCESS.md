@@ -1,6 +1,6 @@
 # Import Process
 
-*Last updated: December 23, 2026. The screens described here are the redesigned Admin page; the logic is unchanged.*
+*Last updated: December 29, 2026. The screens described here are the redesigned Admin page; the logic is unchanged.*
 
 How new activity data gets from Strava onto the website, what the Admin page does to it, how you review it, and what to watch for.
 
@@ -11,6 +11,7 @@ How new activity data gets from Strava onto the website, what the Admin page doe
 3. **Choose the export file(s)** in Step 2. You can select several at once.
 4. **Review** (Step 3). Read the summary and date table. Decide on any rows under "Needs your decision".
 5. **Add anything missing by hand**, if you know of an activity the export lacks (optional).
+5a. **New members:** if a **New members** card appears, choose Man or Woman for each name and download the updated `club-info.json` (see the Admin page guide). Upload it together with the data file.
 6. **Download** the updated raw data file (Step 4). Keep its name unchanged.
 7. **Publish.** Open the GitHub upload page (link in Step 4), drag the file in, and click **Commit changes**.
 8. **Check the site** about a minute later: hard refresh and confirm the footer's *Data through* date is what you expect.
@@ -92,7 +93,7 @@ Members sometimes upload an activity to Strava days later with an older date (fo
 3. If something looks wrong, open the repository file's **History**, restore the previous version, and rerun the import.
 4. Keep the downloaded file for a few weeks as your own backup.
 5. When a new calendar year starts, nothing needs to change: the site shows the latest year by default and a Year drop-down appears automatically.
-6. Update `club-info.json` when members join, races happen, or the raffle rules change.
+6. Update `club-info.json` when races happen or the raffle rules change. New members' Men/Women entries come from the Admin page's New members card.
 
 ## 7. Quick reference
 
