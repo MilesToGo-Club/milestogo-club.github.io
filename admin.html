@@ -312,6 +312,22 @@ code{background:#f3eee9 !important;color:var(--ink)}
             <div id="review"></div>
         </section>
 
+        <!-- NEW MEMBERS -->
+        <section class="card hidden" id="newMembersCard">
+            <h2><span class="step-no">+</span> New members: tell the site if they are men or women</h2>
+            <p class="muted">These athletes are in this update but not in the site's member list (<code>club-info.json</code>). Without Men or Women they still appear on Overall, Activities, Members and the Consistency Challenge, but <strong>not</strong> on Runners, Walkers or the Awards podiums.</p>
+            <div id="clubInfoPick" class="hidden field">
+                <div class="status warn" style="margin-bottom:.6rem;">Could not read <code>club-info.json</code> from the site. Choose your copy of it from your computer.</div>
+                <input type="file" id="clubInfoFile" accept=".json,application/json">
+            </div>
+            <div id="newMembers"></div>
+            <div class="actions">
+                <button class="btn" id="infoDownloadBtn" type="button" disabled>Download updated club-info.json</button>
+                <span class="muted" id="infoDownloadInfo"></span>
+            </div>
+            <p class="muted" style="margin-top:.75rem;">Upload it to GitHub the same way as the data file, keeping the name <code>club-info.json</code> so it replaces the old one. Nothing else in the file changes.</p>
+        </section>
+
         <!-- STEP 4 -->
         <section class="card hidden" id="publishCard">
             <h2><span class="step-no">4</span> Download and publish</h2>
@@ -764,6 +780,7 @@ code{background:#f3eee9 !important;color:var(--ink)}
 
         // The download card shows when there is anything to add: import rows, hand-added rows, or both
         function refreshPublish() {
+            renderNewMembers();
             const auto = result && !result.error ? finalAdds(result) : [];
             if (!raw || auto.length + manualRows.length === 0) { $('publishCard').classList.add('hidden'); return; }
             const noImport = auto.length === 0;
@@ -1030,11 +1047,111 @@ code{background:#f3eee9 !important;color:var(--ink)}
             setTimeout(() => URL.revokeObjectURL(url), 2000);
         });
 
+        // ------------------------------------------------------------------
+        // New members: pick Men or Women and download an updated club-info.json
+        // ------------------------------------------------------------------
+        let clubInfo = null, clubInfoText = '';
+        const genderPick = {};
+        const memKey = (n) => String(n || '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+        function setClubInfo(text) {
+            try { clubInfo = JSON.parse(text); clubInfoText = text; } catch (e) { clubInfo = null; clubInfoText = ''; }
+        }
+        async function loadClubInfo() {
+            try {
+                const res = await fetch(SITE_BASE + 'club-info.json', { cache: 'no-cache' });
+                if (res.ok) { const t = await res.text(); if (!t.trim().startsWith('<')) setClubInfo(t); }
+            } catch (e) { /* offline: the page asks for the file instead */ }
+            refreshPublish();
+        }
+
+        // Athletes in the rows being added (import + by hand) who are not in club-info.json yet
+        function findNewMembers(adds, manual, info) {
+            const known = new Set(Object.keys((info && info.members) || {}).map(memKey));
+            const found = new Map();
+            adds.concat(manual).forEach((r) => {
+                const k = memKey(r.name);
+                if (!k || known.has(k)) return;
+                const e = found.get(k) || { key: k, name: String(r.name).replace(/\s+/g, ' ').trim(), rows: 0 };
+                e.rows++; found.set(k, e);
+            });
+            return Array.from(found.values()).sort((x, y) => x.name.localeCompare(y.name));
+        }
+
+        // Adds { "Name": "M"|"F" } to the "members" list, keeping the rest of the file exactly as it is
+        function addMembersToInfoText(text, additions) {
+            const re = /("members"\s*:\s*\{)([\s\S]*?)(\n[ \t]*\})/;
+            const mt = re.exec(text);
+            if (!mt) return { error: 'Could not find the "members" list in club-info.json.' };
+            const entryRe = /^(\s*)("(?:[^"\\]|\\.)*")\s*:\s*"([MF])"\s*,?\s*$/;
+            const lines = mt[2].split('\n').filter((l) => l.trim() !== '');
+            const parsed = [];
+            for (const l of lines) {
+                const e = entryRe.exec(l);
+                if (!e) return { error: 'The "members" list has a line this page does not recognise, so it was left alone: ' + l.trim() };
+                parsed.push({ indent: e[1], name: JSON.parse(e[2]), g: e[3] });
+            }
+            const indent = parsed.length ? parsed[0].indent : '    ';
+            const have = new Set(parsed.map((e) => memKey(e.name)));
+            Object.keys(additions).sort((x, y) => x.localeCompare(y)).forEach((n) => {
+                if (have.has(memKey(n))) return;
+                const at = parsed.findIndex((e) => e.name.toLowerCase() > n.toLowerCase());
+                const ent = { indent, name: n, g: additions[n] };
+                if (at < 0) parsed.push(ent); else parsed.splice(at, 0, ent);
+            });
+            const body = '\n' + parsed.map((e, i) => e.indent + JSON.stringify(e.name) + ': ' + JSON.stringify(e.g) + (i < parsed.length - 1 ? ',' : '')).join('\n');
+            const out = text.replace(re, (m0, h, b, t) => h + body + t);
+            try { JSON.parse(out); } catch (e) { return { error: 'The updated file would not be valid, so nothing was changed.' }; }
+            return { text: out, added: parsed.length - lines.length };
+        }
+
+        function renderNewMembers() {
+            const card = $('newMembersCard');
+            const adds = raw && result && !result.error ? finalAdds(result) : [];
+            const list = raw ? findNewMembers(adds, manualRows, clubInfo) : [];
+            const needFile = raw && !clubInfo && (adds.length + manualRows.length > 0);
+            if (!needFile && !list.length) { card.classList.add('hidden'); return; }
+            card.classList.remove('hidden');
+            $('clubInfoPick').classList.toggle('hidden', !needFile);
+            if (needFile) { $('newMembers').innerHTML = ''; $('infoDownloadBtn').disabled = true; $('infoDownloadInfo').textContent = ''; return; }
+            let html = '<div class="table-wrap"><table><thead><tr><th>Athlete</th><th class="num">Rows in this update</th><th>Men or Women</th></tr></thead><tbody>';
+            list.forEach((m) => {
+                const g = genderPick[m.key] || '';
+                html += '<tr><td><strong>' + esc(m.name) + '</strong></td><td class="num">' + fmt(m.rows) + '</td><td><select class="text-input" data-k="' + esc(m.key) + '" style="max-width:12rem;">' +
+                    '<option value="">Choose...</option><option value="M"' + (g === 'M' ? ' selected' : '') + '>Man</option><option value="F"' + (g === 'F' ? ' selected' : '') + '>Woman</option></select></td></tr>';
+            });
+            $('newMembers').innerHTML = html + '</tbody></table></div>';
+            const refreshBtn = () => {
+                const chosen = list.filter((m) => genderPick[m.key]).length;
+                $('infoDownloadBtn').disabled = chosen === 0;
+                $('infoDownloadInfo').textContent = chosen === list.length ? 'Adds ' + chosen + ' member(s).' : chosen + ' of ' + list.length + ' chosen. Members left on "Choose..." are not added.';
+            };
+            $('newMembers').querySelectorAll('select').forEach((s) => s.addEventListener('change', () => { genderPick[s.dataset.k] = s.value; refreshBtn(); }));
+            refreshBtn();
+            $('infoDownloadBtn').onclick = () => {
+                const additions = {};
+                list.forEach((m) => { if (genderPick[m.key]) additions[m.name] = genderPick[m.key]; });
+                const r = addMembersToInfoText(clubInfoText, additions);
+                if (r.error) { $('infoDownloadInfo').innerHTML = '<strong style="color:var(--danger)">' + esc(r.error) + '</strong>'; return; }
+                const url = URL.createObjectURL(new Blob([r.text], { type: 'application/json;charset=utf-8' }));
+                const a = document.createElement('a'); a.href = url; a.download = 'club-info.json';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 2000);
+            };
+        }
+        $('clubInfoFile').addEventListener('change', (e) => {
+            const f = e.target.files[0]; if (!f) return;
+            const rd = new FileReader();
+            rd.onload = () => { setClubInfo(String(rd.result)); refreshPublish(); };
+            rd.readAsText(f);
+        });
+
         // For testing
         window.MilesToGoAdmin = {
-            isLinkName, parseDateText, parseDuration, parseRaw, buildPlan, buildOutputCsv, finalAdds, coverageMessage, makeManualRow };
+            isLinkName, parseDateText, parseDuration, parseRaw, buildPlan, buildOutputCsv, finalAdds, coverageMessage, makeManualRow, findNewMembers, addMembersToInfoText };
 
         loadRawFromSite();
+        loadClubInfo();
     </script>
 </body>
 </html>

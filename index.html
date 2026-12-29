@@ -618,6 +618,10 @@
             return null;
         };
 
+        // Names are shown with a capital first letter on every word ("ram prabhu" -> "Ram Prabhu").
+        // Only the first letter changes, so "Senthil VM" and "VinodKumar" stay as they are.
+        const niceName = (n) => String(n || '').replace(/(^|\s)(\S)/g, (m, sp, ch) => sp + ch.toUpperCase());
+
         const parseCsv = (text) => {
             const res = Papa.parse(text, {
                 header: true,
@@ -649,7 +653,7 @@
                 m.forEach((n, nm) => {
                     if (!best || n > best.n || (n === best.n && caps(nm) > caps(best.nm))) best = { nm, n };
                 });
-                canon.set(k, best.nm);
+                canon.set(k, niceName(best.nm));
             });
 
             for (const r of res.data) {
@@ -687,7 +691,17 @@
             try {
                 const res = await fetch('club-info.json', { cache: 'no-cache' });
                 if (!res.ok) return null;
-                return await res.json();
+                const json = await res.json();
+                // race and record tables list names too
+                const tidyNames = (o) => {
+                    if (Array.isArray(o)) o.forEach(tidyNames);
+                    else if (o && typeof o === 'object') Object.keys(o).forEach((k) => {
+                        if (k === 'name' && typeof o[k] === 'string') o[k] = niceName(o[k]);
+                        else tidyNames(o[k]);
+                    });
+                };
+                tidyNames(json.races); tidyNames(json.prs);
+                return json;
             } catch (e) { return null; }
         };
 

@@ -24,7 +24,7 @@ hr{border:none;border-top:1px solid var(--line);margin:1.6rem 0}
 </style></head><body>
 <header><div class="bar"><img src="logo.png" alt="MilesToGo logo"><div><div class="t">MilesToGo Club<i></i><small>Admin</small></div><div class="tag">&ldquo;Keep Moving. Stay Healthy. Stay Happy.&rdquo;</div></div><a class="back" href="admin.html">← Back to the Admin page</a></div></header>
 <main><div class="tabs"><a href="#admin-page">Admin page guide</a><a href="#import-process">Import process</a></div><article id="admin-page"><h1 id="admin-page-guide">Admin Page Guide</h1>
-<p><em>Last updated: December 23, 2026.</em></p>
+<p><em>Last updated: December 29, 2026.</em></p>
 <p><code>admin.html</code> is the tool the club admin uses to turn Strava export files into the updated data file for the website. It replaces the old Excel macro (<code>ImportCSVModule.bas</code>).</p>
 <h2 id="1-what-it-does-and-what-it-does-not">1. What it does, and what it does not</h2>
 <p><strong>It does</strong>
@@ -76,6 +76,11 @@ hr{border:none;border-top:1px solid var(--line);margin:1.6rem 0}
 <td>Summary tiles, a date-by-date table, the "Needs your decision" section, cleaning notes, and a preview of rows to be added</td>
 </tr>
 <tr>
+<td><strong>New members</strong> <em>(appears only when needed)</em></td>
+<td>Choose Man or Woman for each athlete the site doesn't know yet, then download the updated <code>club-info.json</code></td>
+<td>A table of the new names with a drop-down for each</td>
+</tr>
+<tr>
 <td><strong>4. Download and publish</strong></td>
 <td>Edit the batch note if you wish, click <em>Download updated raw data</em>, then upload to GitHub</td>
 <td>The new CSV, plus the three publishing steps</td>
@@ -91,6 +96,15 @@ hr{border:none;border-top:1px solid var(--line);margin:1.6rem 0}
 <li><strong>Cleaning:</strong> a list of automatic fixes, such as "unknown" activity types corrected from the Location text.</li>
 <li><strong>Rows being added:</strong> a preview (first 50 rows) of what will be appended.</li>
 </ul>
+<h3 id="new-members-and-the-menwomen-lists">New members and the Men/Women lists</h3>
+<p>Strava's export has no gender, so the site keeps a list of members with M or F in <code>club-info.json</code>. When the rows you are about to add include someone who is not in that list, a <strong>New members</strong> card appears between Review and Download:</p>
+<ol>
+<li>The page lists each new athlete and how many rows they have in this update. Names are compared ignoring capital letters and extra spaces, so a different spelling of an existing member is <strong>not</strong> flagged.</li>
+<li>Choose <strong>Man</strong> or <strong>Woman</strong> for each one.</li>
+<li>Click <strong>Download updated club-info.json</strong>. Only the member list changes: each new name is inserted in alphabetical order and the rest of the file is untouched.</li>
+<li>Upload it to GitHub next to the data file, keeping the name <code>club-info.json</code> so it replaces the old one.</li>
+</ol>
+<p>If you skip this, the new member still appears on Overall, Activities, Members and the Consistency Challenge, but not on Runners, Walkers or the Awards podiums. The page reads the current <code>club-info.json</code> from the site; if it can't (for example, offline), it asks you to choose your copy of the file.</p>
 <h3 id="adding-an-activity-by-hand">Adding an activity by hand</h3>
 <p>Use this for an activity missing from the export. Fields: Member (from the club roster), Date, Activity type, Duration (hours and minutes), Distance (miles; <strong>yards for swimming</strong>) and Comment. If the comment is empty, the row is saved with <code>Reconciled record - added by admin</code>. The page warns if a similar row already exists. Hand-added rows have no Activity ID and are marked as reconciled, so the leaderboard shows <code>*</code> against that month in the Consistency Challenge and later imports treat that date with extra care. You can use this with or without an import file.</p>
 <h2 id="5-what-the-strava-export-must-contain">5. What the Strava export must contain</h2>
@@ -141,7 +155,7 @@ hr{border:none;border-top:1px solid var(--line);margin:1.6rem 0}
 </tr>
 </tbody>
 </table></article><article id="import-process"><h1 id="import-process">Import Process</h1>
-<p><em>Last updated: December 23, 2026. The screens described here are the redesigned Admin page; the logic is unchanged.</em></p>
+<p><em>Last updated: December 29, 2026. The screens described here are the redesigned Admin page; the logic is unchanged.</em></p>
 <p>How new activity data gets from Strava onto the website, what the Admin page does to it, how you review it, and what to watch for.</p>
 <h2 id="1-the-weekly-routine-about-10-minutes">1. The weekly routine (about 10 minutes)</h2>
 <ol>
@@ -149,7 +163,8 @@ hr{border:none;border-top:1px solid var(--line);margin:1.6rem 0}
 <li><strong>Open the Admin page</strong> (<code>admin.html</code> on your computer; the header reads <em>MilesToGo Club</em> with an <strong>ADMIN</strong> badge). Wait for "Current club data" to load; its status dot turns green when the data is fresh and amber if it is more than 8 days old.</li>
 <li><strong>Choose the export file(s)</strong> in Step 2. You can select several at once.</li>
 <li><strong>Review</strong> (Step 3). Read the summary and date table. Decide on any rows under "Needs your decision".</li>
-<li><strong>Add anything missing by hand</strong>, if you know of an activity the export lacks (optional).</li>
+<li><strong>Add anything missing by hand</strong>, if you know of an activity the export lacks (optional).
+5a. <strong>New members:</strong> if a <strong>New members</strong> card appears, choose Man or Woman for each name and download the updated <code>club-info.json</code> (see the Admin page guide). Upload it together with the data file.</li>
 <li><strong>Download</strong> the updated raw data file (Step 4). Keep its name unchanged.</li>
 <li><strong>Publish.</strong> Open the GitHub upload page (link in Step 4), drag the file in, and click <strong>Commit changes</strong>.</li>
 <li><strong>Check the site</strong> about a minute later: hard refresh and confirm the footer's <em>Data through</em> date is what you expect.</li>
@@ -276,7 +291,7 @@ hr{border:none;border-top:1px solid var(--line);margin:1.6rem 0}
 <li>If something looks wrong, open the repository file's <strong>History</strong>, restore the previous version, and rerun the import.</li>
 <li>Keep the downloaded file for a few weeks as your own backup.</li>
 <li>When a new calendar year starts, nothing needs to change: the site shows the latest year by default and a Year drop-down appears automatically.</li>
-<li>Update <code>club-info.json</code> when members join, races happen, or the raffle rules change.</li>
+<li>Update <code>club-info.json</code> when races happen or the raffle rules change. New members' Men/Women entries come from the Admin page's New members card.</li>
 </ol>
 <h2 id="7-quick-reference">7. Quick reference</h2>
 <table>
