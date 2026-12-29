@@ -629,9 +629,33 @@
             const rows = [];
             let lastDate = null;
 
+            // The same person can be spelled with different capitals or spacing
+            // (for example "Anand Krishnan" and "Anand krishnan"). Treat those as one
+            // athlete and use the spelling that appears most often.
+            const tidy = (v) => (v || '').replace(/\s+/g, ' ').trim();
+            const spellings = new Map();
+            for (const r of res.data) {
+                const nm = tidy(r['Athlete Name']);
+                if (!nm) continue;
+                const k = nm.toLowerCase();
+                if (!spellings.has(k)) spellings.set(k, new Map());
+                const m = spellings.get(k);
+                m.set(nm, (m.get(nm) || 0) + 1);
+            }
+            const caps = (v) => (v.match(/[A-Z]/g) || []).length;
+            const canon = new Map();
+            spellings.forEach((m, k) => {
+                let best = null;
+                m.forEach((n, nm) => {
+                    if (!best || n > best.n || (n === best.n && caps(nm) > caps(best.nm))) best = { nm, n };
+                });
+                canon.set(k, best.nm);
+            });
+
             for (const r of res.data) {
                 const type = (r['Type of Activity'] || '').trim();
-                const athlete = (r['Athlete Name'] || '').trim();
+                const rawName = tidy(r['Athlete Name']);
+                const athlete = rawName ? canon.get(rawName.toLowerCase()) : '';
                 const date = parseDate(r['Date']);
                 if (!type || !athlete || !date) continue;
 
@@ -725,7 +749,10 @@
             const fmt = (n, d) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
             const miText = (mi) => imperial ? fmt(mi, 1) + ' mi' : fmt(mi * MI_TO_KM, 1) + ' km';
             const hrText = (mins) => fmt(mins / 60, 1) + ' h';
-            const genderOf = (name) => (info && info.members && info.members[name]) || null;
+            const memberKey = (n) => (n || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            const genderIndex = {};
+            if (info && info.members) Object.keys(info.members).forEach((k) => { genderIndex[memberKey(k)] = info.members[k]; });
+            const genderOf = (name) => (info && info.members && info.members[name]) || genderIndex[memberKey(name)] || null;
 
             // ---- year-to-date totals per member, split Walk / Run / Other ----
             const agg = useMemo(() => {

@@ -460,6 +460,25 @@ code{background:#f3eee9 !important;color:var(--ink)}
             const files = Array.isArray(importInput) ? importInput : [{ name: 'import.csv', text: importInput }];
             const multi = files.length > 1;
 
+            // Names are matched ignoring capitals and extra spaces. A new row for a person who is
+            // already in the data is saved with the existing spelling, so "Anand krishnan" from Strava
+            // is stored as "Anand Krishnan" and stays one athlete on the website.
+            const nameTidy = (v) => String(v || '').replace(/\s+/g, ' ').trim();
+            const spellCount = new Map();
+            rawRows.forEach((r) => {
+                const n = nameTidy(r.name); if (!n) return;
+                const k = n.toLowerCase();
+                if (!spellCount.has(k)) spellCount.set(k, new Map());
+                const m = spellCount.get(k); m.set(n, (m.get(n) || 0) + 1);
+            });
+            const knownName = new Map();
+            spellCount.forEach((m, k) => {
+                let best = null;
+                m.forEach((c, n) => { if (!best || c > best.c) best = { n, c }; });
+                knownName.set(k, best.n);
+            });
+            const sameName = (n) => { const t = nameTidy(n); return knownName.get(t.toLowerCase()) || t; };
+
             // Strict dates, as in the macro: every date must be valid before anything is changed.
             const badImport = [];
             const warn = { duration: [], distance: [], blank: [], links: [] };
@@ -513,7 +532,7 @@ code{background:#f3eee9 !important;color:var(--ink)}
 
                     let type = String(r[fType] || '').trim();
                     const location = fLoc ? String(r[fLoc] || '').toLowerCase() : '';
-                    const name = String(r[fName] || '').trim();
+                    const name = sameName(r[fName]);
 
                     // "unknown" types are fixed using the Location text
                     if (type.toLowerCase() === 'unknown') {
